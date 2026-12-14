@@ -311,11 +311,6 @@ a frontend build, and `cargo audit`.
 
 ## Known limitations
 
-**The Rust toolchain is pinned to 1.88.0.** `sqlx 0.7.4` does not compile on newer rustc —
-`sqlx-postgres` fails with `the trait bound !: Decode<'_> is not satisfied` because of the
-never-type fallback change. Upgrading to `sqlx 0.8.x` lifts the pin and is the next planned
-change. Until then, `rust-toolchain.toml` and the Docker builder both pin 1.88.
-
 **No seeded account.** The `users` table starts empty. Register through the dashboard or
 `POST /auth/register`; the first user gets the `viewer` role.
 

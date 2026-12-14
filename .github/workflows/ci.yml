@@ -83,7 +83,7 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
 
       - name: Install sqlx-cli
-        run: cargo install sqlx-cli --version 0.7.4 --no-default-features --features postgres --locked
+        run: cargo install sqlx-cli --version 0.8.6 --no-default-features --features postgres --locked
 
       - name: Run migrations
         run: sqlx migrate run --source infra/postgres/migrations

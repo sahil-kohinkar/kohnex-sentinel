@@ -40,9 +40,9 @@ linker from Visual Studio Build Tools. If you do not have those installed, use t
 target instead — it links against mingw-w64, which ships with MSYS2:
 
 ```powershell
-rustup toolchain install 1.88.0-x86_64-pc-windows-gnu
+rustup toolchain install 1.100.1-x86_64-pc-windows-gnu
 $env:Path = "C:\msys64\mingw64\bin;$env:Path"
-cargo +1.88.0-x86_64-pc-windows-gnu check --workspace --all-targets
+cargo +1.100.1-x86_64-pc-windows-gnu check --workspace --all-targets
 ```
 
 `ring` (pulled in by `async-nats`) compiles C, so a working `gcc` must be on `PATH`.

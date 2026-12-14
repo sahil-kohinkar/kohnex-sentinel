@@ -1,9 +1,4 @@
 [toolchain]
-# Pinned to 1.88.0. The floor is set by the dependency tree (icu 2.2 and
-# home 0.5.12 need 1.86 and 1.88 respectively); the ceiling is set by
-# sqlx 0.7.4, which fails to compile on newer rustc with
-# `the trait bound !: Decode<'_> is not satisfied` in sqlx-postgres.
-# Raise this together with the sqlx 0.8 upgrade.
-channel = "1.88.0"
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 profile = "default"

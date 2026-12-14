@@ -1985,7 +1985,10 @@ async fn test_llm_rule_repository_crud() {
     eprintln!("  PASS: LlmRuleRepository::find_active_by_type excludes disabled");
 
     // Re-enable it and confirm it is active again.
-    let reenabled = repo.toggle(rule.id).await.expect("Failed to re-enable rule");
+    let reenabled = repo
+        .toggle(rule.id)
+        .await
+        .expect("Failed to re-enable rule");
     assert!(reenabled.enabled);
     let active = repo
         .find_active_by_type("injection")

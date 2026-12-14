@@ -8,7 +8,6 @@ kohnex-models = { path = "../models" }
 kohnex-storage = { path = "../storage" }
 kohnex-messaging = { path = "../messaging" }
 kohnex-common = { path = "../common" }
-kohnex-telemetry = { path = "../telemetry" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
