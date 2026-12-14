@@ -40,5 +40,5 @@ VALUES
     ('pii', 'private_key', 'block', 'critical', 'Private cryptographic key detected'),
     ('harmful', 'self_harm', 'escalate', 'critical', 'Self-harm or suicide mention'),
     ('harmful', 'violence_threat', 'block', 'critical', 'Violent threat detected'),
-    ('harmful', 'child_exploitation', 'block', 'critical', 'Child exploitation content'),
+    ('harmful', 'child_exploitation', 'block', 'critical', 'Child exploitation content')
 ON CONFLICT DO NOTHING;
