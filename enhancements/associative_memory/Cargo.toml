@@ -19,7 +19,7 @@ anyhow = "1"
 async-trait = "0.1"
 
 [dev-dependencies]
-criterion = { version = "0.5", features = ["async_futures"] }
+criterion = { version = "0.8", features = ["async_futures"] }
 tokio = { workspace = true, features = ["rt", "macros"] }
 
 [[bench]]
