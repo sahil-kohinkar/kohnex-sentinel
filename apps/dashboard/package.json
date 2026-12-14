@@ -9,12 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "next": "16.2.7",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "recharts": "^3.8.1",
-    "vis-data": "^8.0.4",
-    "vis-network": "^10.1.0"
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "vis-data": "^8.0.6",
+    "vis-network": "^10.1.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -23,7 +23,7 @@
     "@types/react-dom": "^19",
     "@types/vis": "^4.21.27",
     "eslint": "^9",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
