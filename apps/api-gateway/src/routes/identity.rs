@@ -115,7 +115,7 @@ async fn list_entities(
     Query(params): Query<ListEntitiesParams>,
 ) -> impl IntoResponse {
     let app = state.lock().await;
-    let limit = params.limit.unwrap_or(50).max(1).min(200);
+    let limit = params.limit.unwrap_or(50).clamp(1, 200);
     let offset = params.offset.unwrap_or(0).max(0);
     match app.entity_repo.list(limit, offset).await {
         Ok(entities) => (
@@ -188,7 +188,7 @@ async fn enrich_geolocation(
         .and_then(|o| o.parse::<u8>().ok())
     {
         if let Some(second) = ip.split('.').nth(1).and_then(|o| o.parse::<u8>().ok()) {
-            if octets == 172 && second >= 16 && second <= 31 {
+            if octets == 172 && (16..=31).contains(&second) {
                 return (
                     axum::http::StatusCode::BAD_REQUEST,
                     Json(serde_json::json!({"error": "cannot geolocate private IP address"})),
@@ -198,7 +198,7 @@ async fn enrich_geolocation(
         }
     }
 
-    let url = format!("http://ip-api.com/json/{}?fields=status,country,countryCode,region,city,as,isp,org,lat,lon,query", ip);
+    let url = format!("http://ip-api.com/json/{ip}?fields=status,country,countryCode,region,city,as,isp,org,lat,lon,query");
     match reqwest::get(&url).await {
         Ok(resp) => {
             match resp.json::<serde_json::Value>().await {

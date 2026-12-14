@@ -67,7 +67,7 @@ async fn join_waitlist(
             .into_response();
     }
 
-    if body.interests.as_ref().map_or(false, |i| i.len() > 10) {
+    if body.interests.as_ref().is_some_and(|i| i.len() > 10) {
         return (
             StatusCode::BAD_REQUEST,
             Json(serde_json::json!({

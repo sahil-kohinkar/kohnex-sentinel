@@ -40,7 +40,7 @@ pub async fn audit_middleware(
         app.audit_repo.clone()
     };
 
-    let action = format!("{} {}", method, path);
+    let action = format!("{method} {path}");
     tokio::spawn(async move {
         if let Err(e) = repo
             .log(&kohnex_storage::repository::CreateAuditLog {

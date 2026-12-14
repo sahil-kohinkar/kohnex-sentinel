@@ -22,7 +22,7 @@ pub async fn run(pool: PgPool) {
 
             let deleted_audit =
                 sqlx::query("DELETE FROM audit_logs WHERE created_at < NOW() - $1::interval")
-                    .bind(format!("{} days", retain_audit_days))
+                    .bind(format!("{retain_audit_days} days"))
                     .execute(&pool)
                     .await
                     .unwrap_or_default()
@@ -30,7 +30,7 @@ pub async fn run(pool: PgPool) {
 
             let deleted_risk =
                 sqlx::query("DELETE FROM risk_history WHERE recorded_at < NOW() - $1::interval")
-                    .bind(format!("{} days", retain_risk_days))
+                    .bind(format!("{retain_risk_days} days"))
                     .execute(&pool)
                     .await
                     .unwrap_or_default()
@@ -39,7 +39,7 @@ pub async fn run(pool: PgPool) {
             let deactivated_iocs = sqlx::query(
                 "UPDATE threat_intel_iocs SET active = FALSE WHERE expires_at IS NOT NULL AND expires_at < NOW() - $1::interval"
             )
-                .bind(format!("{} days", retain_ioc_days))
+                .bind(format!("{retain_ioc_days} days"))
                 .execute(&pool)
                 .await
                 .unwrap_or_default()

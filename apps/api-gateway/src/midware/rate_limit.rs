@@ -28,7 +28,7 @@ impl RateLimiter {
     pub fn new(redis: RedisClient, key_prefix: &str, max_requests: u64, window_secs: u64) -> Self {
         Self {
             redis,
-            key_prefix: format!("ratelimit:{}", key_prefix),
+            key_prefix: format!("ratelimit:{key_prefix}"),
             max_requests,
             window_secs,
         }

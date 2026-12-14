@@ -114,7 +114,7 @@ impl AuditLogRepository {
                 )
                 .bind(limit)
                 .bind(offset)
-                .bind(format!("%{}%", action))
+                .bind(format!("%{action}%"))
                 .fetch_all(&self.pool)
                 .await?
             }
@@ -144,7 +144,7 @@ impl AuditLogRepository {
                     SELECT COUNT(*) as count FROM audit_logs WHERE action ILIKE $1
                     "#,
                 )
-                .bind(format!("%{}%", action))
+                .bind(format!("%{action}%"))
                 .fetch_one(&self.pool)
                 .await?
             }

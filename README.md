@@ -323,6 +323,18 @@ change. Until then, `rust-toolchain.toml` and the Docker builder both pin 1.88.
 scripts, and the gateway runs `sqlx::migrate` at startup. Both are idempotent, and a second
 application logs a warning rather than failing, but it is redundant.
 
+**Integration tests are opt-in.** `apps/api-gateway/tests/integration.rs` returns early unless
+`KOHNEX_INTEGRATION_TEST=1` is set, so CI currently compiles the suite but skips every case.
+To run it against live services:
+
+```bash
+KOHNEX_INTEGRATION_TEST=1 \
+KOHNEX_TEST_DATABASE_URL=postgres://kohnex:kohnex@localhost:5432/kohnex \
+cargo test --workspace --test integration
+```
+
+Wiring that variable into the CI service containers is a known follow-up.
+
 ## Contributing
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first — it covers

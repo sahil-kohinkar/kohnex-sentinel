@@ -71,10 +71,13 @@ impl PiiDetector {
                         } else {
                             "medium".into()
                         },
-                        snippet: if snippet.len() > 60 {
-                            let prefix = &snippet[..20];
-                            let suffix = &snippet[snippet.len() - 20..];
-                            format!("{}...{}", prefix, suffix)
+                        snippet: if snippet.chars().count() > 60 {
+                            // Slice on character boundaries, not bytes: a byte
+                            // slice at index 20 panics on multi-byte UTF-8.
+                            let chars: Vec<char> = snippet.chars().collect();
+                            let prefix: String = chars[..20].iter().collect();
+                            let suffix: String = chars[chars.len() - 20..].iter().collect();
+                            format!("{prefix}...{suffix}")
                         } else {
                             snippet.clone()
                         },

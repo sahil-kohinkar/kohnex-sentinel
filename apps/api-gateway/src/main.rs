@@ -300,7 +300,7 @@ async fn main() {
         )
         .layer(TraceLayer::new_for_http())
         .layer({
-            let cors = if config.is_production() {
+            if config.is_production() {
                 CorsLayer::new()
                     .allow_origin(
                         config
@@ -316,8 +316,7 @@ async fn main() {
                     .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
             } else {
                 CorsLayer::permissive()
-            };
-            cors
+            }
         })
         .layer(RequestBodyLimitLayer::new(config.max_request_size))
         .with_state(state);

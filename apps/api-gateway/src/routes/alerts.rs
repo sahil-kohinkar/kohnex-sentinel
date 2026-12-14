@@ -72,7 +72,7 @@ async fn list_alerts(
     Query(query): Query<AlertsQuery>,
 ) -> impl IntoResponse {
     let app = state.lock().await;
-    let limit = query.limit.unwrap_or(50).max(1).min(200);
+    let limit = query.limit.unwrap_or(50).clamp(1, 200);
     let offset = query.offset.unwrap_or(0).max(0);
     let action = query.action.as_deref();
 

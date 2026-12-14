@@ -158,7 +158,7 @@ mod tests {
     #[test]
     fn test_validate_body_rejects_long_field() {
         let long = "A".repeat(3000);
-        let body = format!(r#"{{"ip_address":"8.8.8.8","user_agent":"{}"}}"#, long);
+        let body = format!(r#"{{"ip_address":"8.8.8.8","user_agent":"{long}"}}"#);
         let err = IdentityAnalysisRequest::validate_body(&body).unwrap_err();
         assert!(err.contains("exceeds maximum length"));
     }
@@ -187,7 +187,7 @@ mod tests {
     #[test]
     fn test_validate_body_accepts_max_length_field() {
         let ok = "B".repeat(2000);
-        let body = format!(r#"{{"ip_address":"{}","user_agent":"test"}}"#, ok);
+        let body = format!(r#"{{"ip_address":"{ok}","user_agent":"test"}}"#);
         assert!(IdentityAnalysisRequest::validate_body(&body).is_ok());
     }
 }

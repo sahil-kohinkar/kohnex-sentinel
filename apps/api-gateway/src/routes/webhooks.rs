@@ -127,7 +127,7 @@ async fn create_webhook(
         }
         if let Some(second) = host.split('.').nth(1).and_then(|o| o.parse::<u8>().ok()) {
             if let Some(first) = host.split('.').next().and_then(|o| o.parse::<u8>().ok()) {
-                if first == 172 && second >= 16 && second <= 31 {
+                if first == 172 && (16..=31).contains(&second) {
                     return (
                         StatusCode::BAD_REQUEST,
                         Json(serde_json::json!({"error": "url cannot point to private addresses"})),

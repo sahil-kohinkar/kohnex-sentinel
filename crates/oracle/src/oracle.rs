@@ -49,28 +49,28 @@ impl OracleEngine {
                 action: identity_action.clone(),
                 confidence: identity_score,
                 score: identity_score,
-                reasoning: format!("Identity score {:.2}", identity_score),
+                reasoning: format!("Identity score {identity_score:.2}"),
             },
             LayerVote {
                 layer: "graph".into(),
                 action: graph_action.clone(),
                 confidence: graph_score,
                 score: graph_score,
-                reasoning: format!("Graph score {:.2}", graph_score),
+                reasoning: format!("Graph score {graph_score:.2}"),
             },
             LayerVote {
                 layer: "temporal".into(),
                 action: temporal_action.clone(),
                 confidence: temporal_score,
                 score: temporal_score,
-                reasoning: format!("Temporal score {:.2}", temporal_score),
+                reasoning: format!("Temporal score {temporal_score:.2}"),
             },
             LayerVote {
                 layer: "probability".into(),
                 action: probability_action,
                 confidence: probability_score,
                 score: probability_score,
-                reasoning: format!("Probability score {:.2}", probability_score),
+                reasoning: format!("Probability score {probability_score:.2}"),
             },
         ];
 
@@ -82,7 +82,7 @@ impl OracleEngine {
                 action,
                 confidence: risk,
                 score: risk,
-                reasoning: format!("Noise score {:.2} (inverted risk {:.2})", noise, risk),
+                reasoning: format!("Noise score {noise:.2} (inverted risk {risk:.2})"),
             });
         }
         if let Some(vector_conf) = request.threat_vector_confidence {
@@ -92,7 +92,7 @@ impl OracleEngine {
                 action,
                 confidence: vector_conf,
                 score: vector_conf,
-                reasoning: format!("Threat vector confidence {:.2}", vector_conf),
+                reasoning: format!("Threat vector confidence {vector_conf:.2}"),
             });
         }
         if let Some(assoc) = request.association_strength {
@@ -102,7 +102,7 @@ impl OracleEngine {
                 action,
                 confidence: assoc,
                 score: assoc,
-                reasoning: format!("Association strength {:.2}", assoc),
+                reasoning: format!("Association strength {assoc:.2}"),
             });
         }
         if let Some(ioc) = request.ioc_score {
@@ -112,7 +112,7 @@ impl OracleEngine {
                 action,
                 confidence: ioc,
                 score: ioc,
-                reasoning: format!("IOC match score {:.2}", ioc),
+                reasoning: format!("IOC match score {ioc:.2}"),
             });
         }
 

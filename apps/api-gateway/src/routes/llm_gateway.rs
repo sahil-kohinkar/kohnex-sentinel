@@ -69,6 +69,9 @@ pub struct ChatCompletionRequest {
     pub messages: Vec<ChatMessage>,
     pub temperature: Option<f64>,
     pub max_tokens: Option<u32>,
+    /// Accepted for OpenAI-compatible clients. Streaming responses are not
+    /// implemented — the field is parsed and ignored.
+    #[allow(dead_code)]
     pub stream: Option<bool>,
     pub user: Option<String>,
 }
@@ -120,8 +123,6 @@ pub struct BlockedResponse {
 }
 
 fn run_scan(app: &AppState, text: &str, start: Instant) -> (f64, String, f64, Vec<Value>, u64) {
-    use sha2::{Digest, Sha256};
-
     let results = app.prompt_inspector.analyze(text);
     let findings: Vec<Value> = results
         .iter()

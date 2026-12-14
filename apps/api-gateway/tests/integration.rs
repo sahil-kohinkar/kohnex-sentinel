@@ -1000,7 +1000,7 @@ async fn simulation_api_enumeration() {
                 entity_id: entity.id,
                 fingerprint_hash: format!("enum_fp_{i}"),
                 behavior_hash: format!("enum_bv_{i}"),
-                request_pattern_hash: Some(format!("endpoint_{}", i)),
+                request_pattern_hash: Some(format!("endpoint_{i}")),
                 tls_fingerprint: None,
                 ja3_hash: None,
                 headers_hash: Some("enumeration_tool".into()),
@@ -1016,7 +1016,7 @@ async fn simulation_api_enumeration() {
         let _ = vector_repo
             .upsert_node(
                 nid,
-                &format!("endpoint_{}", i),
+                &format!("endpoint_{i}"),
                 0.6 + (i as f64 * 0.05),
                 &serde_json::json!({"path": format!("/api/v1/resource_{}", i)}),
             )
@@ -1394,7 +1394,7 @@ async fn test_cve_mapping_crud() {
     );
     assert_eq!(created.cve_id, "CVE-2024-0001");
     assert_eq!(created.cvss_score, Some(7.5));
-    assert!(created.id.to_string().len() > 0);
+    assert!(!created.id.to_string().is_empty());
 
     // List all
     let all = repo.list_all(100, 0).await.expect("List CVE mappings");
@@ -1752,7 +1752,7 @@ async fn test_retention_cleanup_sql() {
             .await;
     assert!(audit_result.is_ok(), "Audit retention SQL should execute");
     let deleted = audit_result.unwrap().rows_affected();
-    eprintln!("Audit retention query executed, rows affected: {}", deleted);
+    eprintln!("Audit retention query executed, rows affected: {deleted}");
 
     let risk_result =
         sqlx::query("DELETE FROM risk_history WHERE recorded_at < NOW() - $1::interval")
@@ -1764,10 +1764,7 @@ async fn test_retention_cleanup_sql() {
         "Risk history retention SQL should execute"
     );
     let deleted_risk = risk_result.unwrap().rows_affected();
-    eprintln!(
-        "Risk history retention query executed, rows affected: {}",
-        deleted_risk
-    );
+    eprintln!("Risk history retention query executed, rows affected: {deleted_risk}");
 
     let ioc_result = sqlx::query(
         "UPDATE threat_intel_iocs SET active = FALSE WHERE expires_at IS NOT NULL AND expires_at < NOW() - $1::interval"
@@ -1777,10 +1774,7 @@ async fn test_retention_cleanup_sql() {
         .await;
     assert!(ioc_result.is_ok(), "IOC retention SQL should execute");
     let deactivated = ioc_result.unwrap().rows_affected();
-    eprintln!(
-        "IOC deactivation query executed, rows affected: {}",
-        deactivated
-    );
+    eprintln!("IOC deactivation query executed, rows affected: {deactivated}");
 
     eprintln!("=== DATA RETENTION SQL QUERIES PASSED ===");
 }
@@ -1796,7 +1790,7 @@ async fn test_hardening_validate_body_nosql_injection() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5)
+    let _pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
 
@@ -1839,12 +1833,12 @@ async fn test_hardening_validate_body_long_strings() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5)
+    let _pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
 
     let long = "X".repeat(3000);
-    let body = format!(r#"{{"ip_address":"8.8.8.8","user_agent":"{}"}}"#, long);
+    let body = format!(r#"{{"ip_address":"8.8.8.8","user_agent":"{long}"}}"#);
     let result = kohnex_identity::models::IdentityAnalysisRequest::validate_body(&body);
     assert!(result.is_err(), "Should reject field > 2000 chars");
     let err = result.unwrap_err();
@@ -1872,7 +1866,7 @@ async fn test_hardening_validate_body_deny_unknown_fields() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5)
+    let _pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
 
@@ -2007,7 +2001,7 @@ async fn test_llm_prompt_inspector_with_db_rules() {
         .await
         .expect("Failed to connect");
     let rule_repo = LlmRuleRepository::new(pool.clone());
-    let prompt_repo = LlmPromptRepository::new(pool);
+    let _prompt_repo = LlmPromptRepository::new(pool);
 
     let rule = rule_repo
         .create(&CreateLlmSecurityRule {

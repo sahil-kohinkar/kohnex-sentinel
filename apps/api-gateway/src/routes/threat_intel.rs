@@ -56,7 +56,7 @@ async fn list_iocs(
     Query(query): Query<IocQuery>,
 ) -> impl IntoResponse {
     let app = state.lock().await;
-    let limit = query.limit.unwrap_or(50).max(1).min(200);
+    let limit = query.limit.unwrap_or(50).clamp(1, 200);
     let offset = query.offset.unwrap_or(0).max(0);
     match app.ioc_repo.list_active(limit, offset).await {
         Ok(rows) => Json(serde_json::json!(rows)).into_response(),

@@ -67,7 +67,7 @@ async fn generate_decision(
     match app.oracle_analyzer.generate_decision(request).await {
         Ok(ref response) => {
             crate::midware::telemetry::oracle_decisions()
-                .with_label_values(&[&response.decision.as_str(), "oracle"])
+                .with_label_values(&[response.decision.as_str(), "oracle"])
                 .inc();
             for vote in &response.quorum_summary.votes {
                 crate::midware::telemetry::oracle_decisions()
