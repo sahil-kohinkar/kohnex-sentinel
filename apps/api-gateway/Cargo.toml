@@ -18,7 +18,7 @@ kohnex-habituation = { path = "../../enhancements/habituation" }
 kohnex-threat-vector = { path = "../../enhancements/threat_vector" }
 kohnex-associative-memory = { path = "../../enhancements/associative_memory" }
 kohnex-prompt-inspector = { path = "../../crates/prompt-inspector" }
-axum = { version = "0.7", features = ["macros"] }
+axum = { version = "0.8", features = ["macros"] }
 tokio = { workspace = true }
 tower-http = { version = "0.5", features = ["cors", "trace", "limit"] }
 tower = { version = "0.4", features = ["util"] }
