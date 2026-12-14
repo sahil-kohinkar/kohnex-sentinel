@@ -70,7 +70,9 @@ impl RiskEngine {
             ("prediction", prediction),
         ]);
 
-        let agreement = self.inference.agreement_score(&[identity, graph, memory, prediction]);
+        let agreement = self
+            .inference
+            .agreement_score(&[identity, graph, memory, prediction]);
 
         let final_risk = (risk_score * 0.6 + fused * 0.4).clamp(0.0, 1.0);
 
@@ -85,10 +87,12 @@ impl RiskEngine {
             + self.weights.memory
             + self.weights.prediction;
 
-        let identity_contribution = (identity * self.weights.identity / total_weight).clamp(0.0, 1.0);
+        let identity_contribution =
+            (identity * self.weights.identity / total_weight).clamp(0.0, 1.0);
         let graph_contribution = (graph * self.weights.graph / total_weight).clamp(0.0, 1.0);
         let memory_contribution = (memory * self.weights.memory / total_weight).clamp(0.0, 1.0);
-        let prediction_contribution = (prediction * self.weights.prediction / total_weight).clamp(0.0, 1.0);
+        let prediction_contribution =
+            (prediction * self.weights.prediction / total_weight).clamp(0.0, 1.0);
 
         let recommendation = self.recommendation(final_risk, conf);
 
@@ -110,7 +114,8 @@ impl RiskEngine {
         memory_score: f64,
         prediction_score: f64,
     ) -> (RiskAssessment, Vec<RiskFactorDetail>) {
-        let assessment = self.calculate(identity_score, graph_score, memory_score, prediction_score);
+        let assessment =
+            self.calculate(identity_score, graph_score, memory_score, prediction_score);
 
         let factors = vec![
             RiskFactorDetail {

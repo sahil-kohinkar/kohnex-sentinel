@@ -36,9 +36,11 @@ async fn learn_pattern(
 ) -> impl IntoResponse {
     let app = state.lock().await;
     match app.associative_memory_analyzer.learn(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,
@@ -67,9 +69,11 @@ async fn query_pattern(
 ) -> impl IntoResponse {
     let app = state.lock().await;
     match app.associative_memory_analyzer.query(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,
@@ -100,9 +104,11 @@ async fn get_association_stats(
 ) -> impl IntoResponse {
     let app = state.lock().await;
     match app.associative_memory_analyzer.get_stats(pattern_id).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,

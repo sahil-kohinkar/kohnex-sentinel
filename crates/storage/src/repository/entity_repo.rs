@@ -116,7 +116,11 @@ impl EntityRepository {
         Ok(entities)
     }
 
-    pub async fn update_metadata(&self, id: Uuid, metadata: &serde_json::Value) -> Result<(), AppError> {
+    pub async fn update_metadata(
+        &self,
+        id: Uuid,
+        metadata: &serde_json::Value,
+    ) -> Result<(), AppError> {
         sqlx::query("UPDATE entities SET metadata = $1 WHERE id = $2")
             .bind(metadata)
             .bind(id)

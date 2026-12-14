@@ -38,7 +38,10 @@ pub async fn run(repo: AuditLogRepository, loki_url: Option<String>) {
         }
 
         backoff = 10;
-        tracing::debug!(count = rows.len(), "loki_shipper: pushed audit logs to Loki");
+        tracing::debug!(
+            count = rows.len(),
+            "loki_shipper: pushed audit logs to Loki"
+        );
     }
 }
 
@@ -67,7 +70,9 @@ fn format_for_loki(rows: &[AuditLogRow]) -> LokiPayload {
     let mut entries: Vec<[String; 2]> = Vec::with_capacity(rows.len());
 
     for row in rows {
-        let ts_ns = row.created_at.timestamp_nanos_opt()
+        let ts_ns = row
+            .created_at
+            .timestamp_nanos_opt()
             .unwrap_or(0)
             .to_string();
         let details_json = row

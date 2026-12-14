@@ -1,6 +1,6 @@
-pub mod models;
-pub mod engine;
 pub mod analyzer;
+pub mod engine;
+pub mod models;
 
 pub use analyzer::HabituationAnalyzer;
 pub use engine::{DefaultHabituationEngine, HabituationEngine};

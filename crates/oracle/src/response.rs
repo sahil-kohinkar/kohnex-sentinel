@@ -42,10 +42,7 @@ impl ResponseEngine {
         }
 
         if quorum.total_votes > 0 {
-            let agree_count = votes
-                .iter()
-                .filter(|v| v.action == *action)
-                .count();
+            let agree_count = votes.iter().filter(|v| v.action == *action).count();
             parts.push(format!(
                 "{}/{} layers agree on this action",
                 agree_count, quorum.total_votes
@@ -63,7 +60,9 @@ impl ResponseEngine {
             DecisionAction::RateLimit => "Apply rate limiting to slow down the entity",
             DecisionAction::Isolate => "Isolate the entity from critical resources",
             DecisionAction::Block => "Block the request entirely",
-            DecisionAction::Forensics => "Trigger full forensic investigation and preserve all evidence",
+            DecisionAction::Forensics => {
+                "Trigger full forensic investigation and preserve all evidence"
+            }
         }
     }
 
@@ -136,8 +135,12 @@ mod tests {
     #[test]
     fn test_describe_action() {
         let engine = ResponseEngine::new();
-        assert!(engine.describe_action(&DecisionAction::Block).contains("Block"));
-        assert!(engine.describe_action(&DecisionAction::Allow).contains("Permit"));
+        assert!(engine
+            .describe_action(&DecisionAction::Block)
+            .contains("Block"));
+        assert!(engine
+            .describe_action(&DecisionAction::Allow)
+            .contains("Permit"));
     }
 
     #[test]

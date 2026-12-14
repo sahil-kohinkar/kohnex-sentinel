@@ -1,12 +1,7 @@
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-use axum::{
-    extract::State,
-    response::IntoResponse,
-    routing::post,
-    Json, Router,
-};
+use axum::{extract::State, response::IntoResponse, routing::post, Json, Router};
 
 use crate::state::AppState;
 use kohnex_probability::models::{ProbabilityAnalysisRequest, RiskAssessmentRequest};
@@ -35,9 +30,11 @@ async fn analyze_probability(
 ) -> impl IntoResponse {
     let app = state.lock().await;
     match app.probability_analyzer.analyze(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,
@@ -66,9 +63,11 @@ async fn calculate_risk(
 ) -> impl IntoResponse {
     let app = state.lock().await;
     match app.probability_analyzer.calculate_risk(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,

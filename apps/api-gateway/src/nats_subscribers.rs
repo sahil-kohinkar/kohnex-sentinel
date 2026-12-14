@@ -5,10 +5,7 @@ use kohnex_storage::repository::AuditLogRepository;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-pub async fn spawn_subscribers(
-    nats_client: Client,
-    audit_repo: Arc<Mutex<AuditLogRepository>>,
-) {
+pub async fn spawn_subscribers(nats_client: Client, audit_repo: Arc<Mutex<AuditLogRepository>>) {
     let subscriptions: Vec<(&str, &str)> = vec![
         (NatsTopics::THREAT_CREATED, "threat"),
         (NatsTopics::RISK_UPDATED, "risk"),

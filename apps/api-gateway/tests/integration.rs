@@ -1,24 +1,21 @@
 use kohnex_associative_memory::{
-    AssociativeMemoryAnalyzer,
     models::{LearnPatternRequest, QueryPatternRequest},
+    AssociativeMemoryAnalyzer,
 };
 use kohnex_common::AppConfig;
 use kohnex_graph::GraphAnalyzer;
 use kohnex_habituation::{
-    HabituationAnalyzer,
     models::{HabituationInput, RegisterPatternRequest},
+    HabituationAnalyzer,
 };
-use kohnex_identity::{IdentityAnalyzer, models::IdentityAnalysisRequest};
+use kohnex_identity::{models::IdentityAnalysisRequest, IdentityAnalyzer};
 use kohnex_messaging::NatsPublisher;
-use kohnex_oracle::{OracleAnalyzer, models::DecisionRequest};
-use kohnex_probability::{ProbabilisticAnalyzer, models::ProbabilityAnalysisRequest};
+use kohnex_oracle::{models::DecisionRequest, OracleAnalyzer};
+use kohnex_probability::{models::ProbabilityAnalysisRequest, ProbabilisticAnalyzer};
 use kohnex_storage::postgres;
 use kohnex_storage::repository::*;
 use kohnex_temporal::TemporalAnalyzer;
-use kohnex_threat_vector::{
-    ThreatVectorAnalyzer,
-    models::VectorPredictRequest,
-};
+use kohnex_threat_vector::{models::VectorPredictRequest, ThreatVectorAnalyzer};
 
 fn should_run() -> Option<String> {
     let enabled = std::env::var("KOHNEX_INTEGRATION_TEST").ok()?;
@@ -48,8 +45,8 @@ async fn test_full_pipeline_identity_to_decision() {
         .await
         .expect("Failed to connect to test database");
 
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -179,12 +176,8 @@ async fn test_full_pipeline_identity_to_decision() {
     );
 
     // Phase 5: Oracle
-    let oracle_analyzer = OracleAnalyzer::new(
-        entity_repo,
-        dna_repo,
-        temporal_repo,
-        None::<NatsPublisher>,
-    );
+    let oracle_analyzer =
+        OracleAnalyzer::new(entity_repo, dna_repo, temporal_repo, None::<NatsPublisher>);
     let decision_result = oracle_analyzer
         .generate_decision(DecisionRequest {
             entity_id: entity.id,
@@ -236,8 +229,8 @@ async fn test_pipeline_with_default_server() {
         .await
         .expect("Failed to connect");
 
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -304,12 +297,7 @@ async fn test_pipeline_with_default_server() {
         temporal_repo.clone(),
         None::<NatsPublisher>,
     );
-    let oracle = OracleAnalyzer::new(
-        entity_repo,
-        dna_repo,
-        temporal_repo,
-        None::<NatsPublisher>,
-    );
+    let oracle = OracleAnalyzer::new(entity_repo, dna_repo, temporal_repo, None::<NatsPublisher>);
 
     let identity_r = identity
         .analyze(IdentityAnalysisRequest {
@@ -390,8 +378,8 @@ async fn test_habituation_integration() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let repo = HabituationRepository::new(pool);
@@ -406,7 +394,10 @@ async fn test_habituation_integration() {
         .await
         .expect("Habituation evaluate");
     assert!(eval.noise_score > 0.0);
-    eprintln!("Habituation evaluate: noise={:.3} suppress={} conf={:.3}", eval.noise_score, eval.suppress, eval.confidence);
+    eprintln!(
+        "Habituation evaluate: noise={:.3} suppress={} conf={:.3}",
+        eval.noise_score, eval.suppress, eval.confidence
+    );
 
     let reg = analyzer
         .register(RegisterPatternRequest {
@@ -421,7 +412,10 @@ async fn test_habituation_integration() {
     assert!(stats.occurrence_count > 0);
     assert!(stats.suppression_score >= 0.0);
 
-    eprintln!("Habituation stats: count={} score={:.3} conf={:.3}", stats.occurrence_count, stats.suppression_score, stats.confidence);
+    eprintln!(
+        "Habituation stats: count={} score={:.3} conf={:.3}",
+        stats.occurrence_count, stats.suppression_score, stats.confidence
+    );
 }
 
 #[tokio::test]
@@ -433,8 +427,8 @@ async fn test_threat_vector_integration() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let repo = ThreatVectorRepository::new(pool);
@@ -473,7 +467,10 @@ async fn test_threat_vector_integration() {
         .await
         .expect("Vector predict");
     assert!(pred.confidence > 0.0);
-    eprintln!("Vector predict: target={} conf={:.3} len={}", pred.predicted_target, pred.confidence, pred.path_length);
+    eprintln!(
+        "Vector predict: target={} conf={:.3} len={}",
+        pred.predicted_target, pred.confidence, pred.path_length
+    );
 
     let path = analyzer.get_path(node_a).await.expect("Get path");
     assert!(!path.nodes.is_empty());
@@ -481,7 +478,14 @@ async fn test_threat_vector_integration() {
 
     let neighbors = analyzer.get_neighbors(node_b).await.expect("Get neighbors");
     assert!(!neighbors.neighbors.is_empty());
-    eprintln!("Vector neighbors of B: {:?}", neighbors.neighbors.iter().map(|n| (n.node, n.weight)).collect::<Vec<_>>());
+    eprintln!(
+        "Vector neighbors of B: {:?}",
+        neighbors
+            .neighbors
+            .iter()
+            .map(|n| (n.node, n.weight))
+            .collect::<Vec<_>>()
+    );
 }
 
 #[tokio::test]
@@ -493,8 +497,8 @@ async fn test_associative_memory_integration() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let repo = AssociationRepository::new(pool);
@@ -503,7 +507,11 @@ async fn test_associative_memory_integration() {
     let learn = analyzer
         .learn(LearnPatternRequest {
             attack_type: "credential_stuffing".into(),
-            event_sequence: vec!["new_device".into(), "api_enumeration".into(), "rate_spike".into()],
+            event_sequence: vec![
+                "new_device".into(),
+                "api_enumeration".into(),
+                "rate_spike".into(),
+            ],
         })
         .await
         .expect("Learn pattern");
@@ -516,7 +524,10 @@ async fn test_associative_memory_integration() {
         })
         .await
         .expect("Query pattern");
-    eprintln!("Memory query: attack={} strength={:.3} conf={:.3}", query.attack_type, query.association_strength, query.confidence);
+    eprintln!(
+        "Memory query: attack={} strength={:.3} conf={:.3}",
+        query.attack_type, query.association_strength, query.confidence
+    );
     assert_eq!(query.attack_type, "credential_stuffing");
     assert!(query.association_strength > 0.0);
 
@@ -525,7 +536,10 @@ async fn test_associative_memory_integration() {
         .await
         .expect("Get stats");
     assert!(stats.frequency > 0);
-    eprintln!("Memory stats: freq={} strength={:.3} conf={:.3}", stats.frequency, stats.association_strength, stats.confidence);
+    eprintln!(
+        "Memory stats: freq={} strength={:.3} conf={:.3}",
+        stats.frequency, stats.association_strength, stats.confidence
+    );
 }
 
 #[tokio::test]
@@ -537,8 +551,8 @@ async fn test_extended_pipeline_with_enhancements() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -620,7 +634,12 @@ async fn test_extended_pipeline_with_enhancements() {
     let node_a = entity.id;
     let node_b = uuid::Uuid::new_v4();
     let _ = vector_repo
-        .upsert_node(node_a, "entity", identity_r.identity_score, &serde_json::json!({}))
+        .upsert_node(
+            node_a,
+            "entity",
+            identity_r.identity_score,
+            &serde_json::json!({}),
+        )
         .await;
     let _ = vector_repo
         .upsert_node(node_b, "target", 0.9, &serde_json::json!({}))
@@ -631,15 +650,26 @@ async fn test_extended_pipeline_with_enhancements() {
 
     let vector = ThreatVectorAnalyzer::new(vector_repo);
     let vector_r = vector
-        .predict(VectorPredictRequest { current_node: node_a, depth: 5 })
+        .predict(VectorPredictRequest {
+            current_node: node_a,
+            depth: 5,
+        })
         .await
         .expect("Vector");
-    eprintln!("Phase 2b: vector_target={} conf={:.3}", vector_r.predicted_target, vector_r.confidence);
+    eprintln!(
+        "Phase 2b: vector_target={} conf={:.3}",
+        vector_r.predicted_target, vector_r.confidence
+    );
 
     // Phase 3: Temporal + Associative Memory
     for i in 0..8 {
         let _ = temporal_repo
-            .save_risk_history(entity.id, 0.3 + (i as f64 * 0.08), 0.5, &serde_json::json!({"step": i}))
+            .save_risk_history(
+                entity.id,
+                0.3 + (i as f64 * 0.08),
+                0.5,
+                &serde_json::json!({"step": i}),
+            )
             .await;
     }
     let temporal = TemporalAnalyzer::new(
@@ -663,7 +693,11 @@ async fn test_extended_pipeline_with_enhancements() {
     let _ = memory
         .learn(LearnPatternRequest {
             attack_type: "privilege_escalation".into(),
-            event_sequence: vec!["recon".into(), "api_enumeration".into(), "admin_access".into()],
+            event_sequence: vec![
+                "recon".into(),
+                "api_enumeration".into(),
+                "admin_access".into(),
+            ],
         })
         .await;
     let memory_r = memory
@@ -672,7 +706,10 @@ async fn test_extended_pipeline_with_enhancements() {
         })
         .await
         .expect("Memory query");
-    eprintln!("Phase 3b: memory_attack={} strength={:.3}", memory_r.attack_type, memory_r.association_strength);
+    eprintln!(
+        "Phase 3b: memory_attack={} strength={:.3}",
+        memory_r.attack_type, memory_r.association_strength
+    );
 
     // Phase 4: Probability + Habituation
     let probability = ProbabilisticAnalyzer::new(
@@ -688,7 +725,10 @@ async fn test_extended_pipeline_with_enhancements() {
         })
         .await
         .expect("Probability");
-    eprintln!("Phase 4: risk_score={:.3}", prob_r.risk_assessment.risk_score);
+    eprintln!(
+        "Phase 4: risk_score={:.3}",
+        prob_r.risk_assessment.risk_score
+    );
 
     // Evaluate habituation
     let habituation = HabituationAnalyzer::new(habituation_repo);
@@ -700,7 +740,10 @@ async fn test_extended_pipeline_with_enhancements() {
         })
         .await
         .expect("Habituation");
-    eprintln!("Phase 4b: noise_score={:.3} suppress={}", hab_r.noise_score, hab_r.suppress);
+    eprintln!(
+        "Phase 4b: noise_score={:.3} suppress={}",
+        hab_r.noise_score, hab_r.suppress
+    );
 
     // Phase 5: Oracle
     let oracle = OracleAnalyzer::new(entity_repo, dna_repo, temporal_repo, None::<NatsPublisher>);
@@ -719,7 +762,10 @@ async fn test_extended_pipeline_with_enhancements() {
         .await
         .expect("Decision");
     assert!(!decision.reason.is_empty());
-    assert!(decision.quorum_summary.votes.len() >= 7, "Should have 7+ layer votes with VX-EP1");
+    assert!(
+        decision.quorum_summary.votes.len() >= 7,
+        "Should have 7+ layer votes with VX-EP1"
+    );
     eprintln!(
         "Phase 5: decision={} conf={:.3}\n\
          votes={} noise={:.3} vector_conf={:.3} memory_strength={:.3}",
@@ -742,8 +788,8 @@ async fn simulation_credential_stuffing() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -782,13 +828,28 @@ async fn simulation_credential_stuffing() {
     let login_node = uuid::Uuid::new_v4();
     let admin_node = uuid::Uuid::new_v4();
     let _ = vector_repo
-        .upsert_node(entity.id, "source", 0.85, &serde_json::json!({"entity_type": "credential_stuffing"}))
+        .upsert_node(
+            entity.id,
+            "source",
+            0.85,
+            &serde_json::json!({"entity_type": "credential_stuffing"}),
+        )
         .await;
     let _ = vector_repo
-        .upsert_node(login_node, "login_portal", 0.8, &serde_json::json!({"path": "/api/login"}))
+        .upsert_node(
+            login_node,
+            "login_portal",
+            0.8,
+            &serde_json::json!({"path": "/api/login"}),
+        )
         .await;
     let _ = vector_repo
-        .upsert_node(admin_node, "admin_console", 0.95, &serde_json::json!({"path": "/api/admin"}))
+        .upsert_node(
+            admin_node,
+            "admin_console",
+            0.95,
+            &serde_json::json!({"path": "/api/admin"}),
+        )
         .await;
     let _ = vector_repo
         .upsert_edge(uuid::Uuid::new_v4(), entity.id, login_node, 0.9)
@@ -800,11 +861,20 @@ async fn simulation_credential_stuffing() {
     // Threat vector should predict path to admin
     let vector = ThreatVectorAnalyzer::new(vector_repo);
     let vector_r = vector
-        .predict(VectorPredictRequest { current_node: entity.id, depth: 5 })
+        .predict(VectorPredictRequest {
+            current_node: entity.id,
+            depth: 5,
+        })
         .await
         .expect("Vector predict");
-    eprintln!("Credential Stuffing: vector_target={} conf={:.3}", vector_r.predicted_target, vector_r.confidence);
-    assert!(vector_r.confidence > 0.0, "Threat vector should detect movement");
+    eprintln!(
+        "Credential Stuffing: vector_target={} conf={:.3}",
+        vector_r.predicted_target, vector_r.confidence
+    );
+    assert!(
+        vector_r.confidence > 0.0,
+        "Threat vector should detect movement"
+    );
 
     // Learn the attack pattern
     let memory = AssociativeMemoryAnalyzer::new(association_repo);
@@ -821,21 +891,39 @@ async fn simulation_credential_stuffing() {
         .await
         .expect("Learn pattern");
     assert_eq!(learn_r.status, "learned");
-    eprintln!("Credential Stuffing: pattern learned id={}", learn_r.pattern_id);
+    eprintln!(
+        "Credential Stuffing: pattern learned id={}",
+        learn_r.pattern_id
+    );
 
     let query_r = memory
         .query(QueryPatternRequest {
-            event_sequence: vec!["new_device".into(), "automated_login".into(), "rate_increase".into()],
+            event_sequence: vec![
+                "new_device".into(),
+                "automated_login".into(),
+                "rate_increase".into(),
+            ],
         })
         .await
         .expect("Query pattern");
-    eprintln!("Credential Stuffing: memory_match={} strength={:.3}", query_r.attack_type, query_r.association_strength);
-    assert_eq!(query_r.attack_type, "credential_stuffing", "Should recognize credential stuffing pattern");
+    eprintln!(
+        "Credential Stuffing: memory_match={} strength={:.3}",
+        query_r.attack_type, query_r.association_strength
+    );
+    assert_eq!(
+        query_r.attack_type, "credential_stuffing",
+        "Should recognize credential stuffing pattern"
+    );
 
     // Seed risk history to trigger oracle block
     for i in 0..10 {
         let _ = temporal_repo
-            .save_risk_history(entity.id, 0.7 + (i as f64 * 0.03), 0.8, &serde_json::json!({"type": "credential_stuffing"}))
+            .save_risk_history(
+                entity.id,
+                0.7 + (i as f64 * 0.03),
+                0.8,
+                &serde_json::json!({"type": "credential_stuffing"}),
+            )
             .await;
     }
 
@@ -869,7 +957,11 @@ async fn simulation_credential_stuffing() {
         .await
         .expect("Oracle decision");
 
-    eprintln!("Credential Stuffing: decision={} conf={:.3}", decision.decision.as_str(), decision.confidence);
+    eprintln!(
+        "Credential Stuffing: decision={} conf={:.3}",
+        decision.decision.as_str(),
+        decision.confidence
+    );
     eprintln!("=== CREDENTIAL STUFFING SIMULATION PASSED ===");
 }
 
@@ -882,8 +974,8 @@ async fn simulation_api_enumeration() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -938,7 +1030,12 @@ async fn simulation_api_enumeration() {
         .await;
     for i in 0..endpoint_nodes.len() - 1 {
         let _ = vector_repo
-            .upsert_edge(uuid::Uuid::new_v4(), endpoint_nodes[i], endpoint_nodes[i + 1], 0.6)
+            .upsert_edge(
+                uuid::Uuid::new_v4(),
+                endpoint_nodes[i],
+                endpoint_nodes[i + 1],
+                0.6,
+            )
             .await;
     }
 
@@ -963,14 +1060,26 @@ async fn simulation_api_enumeration() {
     // Threat vector should predict next target
     let vector = ThreatVectorAnalyzer::new(vector_repo);
     let vector_r = vector
-        .predict(VectorPredictRequest { current_node: entity.id, depth: 5 })
+        .predict(VectorPredictRequest {
+            current_node: entity.id,
+            depth: 5,
+        })
         .await
         .expect("Vector predict");
-    eprintln!("API Enumeration: vector_target={} conf={:.3} path_len={}", vector_r.predicted_target, vector_r.confidence, vector_r.path_length);
-    assert!(vector_r.confidence > 0.0, "Threat vector should predict next target during enumeration");
+    eprintln!(
+        "API Enumeration: vector_target={} conf={:.3} path_len={}",
+        vector_r.predicted_target, vector_r.confidence, vector_r.path_length
+    );
+    assert!(
+        vector_r.confidence > 0.0,
+        "Threat vector should predict next target during enumeration"
+    );
 
     // Graph correlation should be positive
-    assert!(graph_r.graph_score > 0.0, "Graph should correlate enumeration activity");
+    assert!(
+        graph_r.graph_score > 0.0,
+        "Graph should correlate enumeration activity"
+    );
     eprintln!("=== API ENUMERATION SIMULATION PASSED ===");
 }
 
@@ -983,8 +1092,8 @@ async fn simulation_recon_attack() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -1024,19 +1133,44 @@ async fn simulation_recon_attack() {
     let exfil_node = uuid::Uuid::new_v4();
 
     let _ = vector_repo
-        .upsert_node(entity.id, "attacker", 0.6, &serde_json::json!({"phase": "recon"}))
+        .upsert_node(
+            entity.id,
+            "attacker",
+            0.6,
+            &serde_json::json!({"phase": "recon"}),
+        )
         .await;
     let _ = vector_repo
-        .upsert_node(recon_node, "recon_scan", 0.7, &serde_json::json!({"type": "port_scan"}))
+        .upsert_node(
+            recon_node,
+            "recon_scan",
+            0.7,
+            &serde_json::json!({"type": "port_scan"}),
+        )
         .await;
     let _ = vector_repo
-        .upsert_node(login_node, "login_endpoint", 0.8, &serde_json::json!({"path": "/api/login"}))
+        .upsert_node(
+            login_node,
+            "login_endpoint",
+            0.8,
+            &serde_json::json!({"path": "/api/login"}),
+        )
         .await;
     let _ = vector_repo
-        .upsert_node(priv_node, "privilege_escalation", 0.9, &serde_json::json!({"path": "/api/admin/Users"}))
+        .upsert_node(
+            priv_node,
+            "privilege_escalation",
+            0.9,
+            &serde_json::json!({"path": "/api/admin/Users"}),
+        )
         .await;
     let _ = vector_repo
-        .upsert_node(exfil_node, "data_exfiltration", 0.95, &serde_json::json!({"path": "/api/export"}))
+        .upsert_node(
+            exfil_node,
+            "data_exfiltration",
+            0.95,
+            &serde_json::json!({"path": "/api/export"}),
+        )
         .await;
 
     let _ = vector_repo
@@ -1055,24 +1189,45 @@ async fn simulation_recon_attack() {
     // Predict from recon → should see escalation/exfil as targets
     let vector = ThreatVectorAnalyzer::new(vector_repo);
     let from_recon = vector
-        .predict(VectorPredictRequest { current_node: recon_node, depth: 5 })
+        .predict(VectorPredictRequest {
+            current_node: recon_node,
+            depth: 5,
+        })
         .await
         .expect("Predict from recon");
-    eprintln!("Recon Attack: from_recon target={} conf={:.3} len={}", from_recon.predicted_target, from_recon.confidence, from_recon.path_length);
-    assert!(from_recon.confidence > 0.0, "Should predict next stage from recon");
+    eprintln!(
+        "Recon Attack: from_recon target={} conf={:.3} len={}",
+        from_recon.predicted_target, from_recon.confidence, from_recon.path_length
+    );
+    assert!(
+        from_recon.confidence > 0.0,
+        "Should predict next stage from recon"
+    );
 
     // Predict from login → should see privilege escalation
     let from_login = vector
-        .predict(VectorPredictRequest { current_node: login_node, depth: 5 })
+        .predict(VectorPredictRequest {
+            current_node: login_node,
+            depth: 5,
+        })
         .await
         .expect("Predict from login");
-    eprintln!("Recon Attack: from_login target={} conf={:.3} len={}", from_login.predicted_target, from_login.confidence, from_login.path_length);
-    assert!(from_login.confidence > 0.0, "Should predict escalation from login");
+    eprintln!(
+        "Recon Attack: from_login target={} conf={:.3} len={}",
+        from_login.predicted_target, from_login.confidence, from_login.path_length
+    );
+    assert!(
+        from_login.confidence > 0.0,
+        "Should predict escalation from login"
+    );
 
     // Path from entity should include multiple nodes
     let path = vector.get_path(entity.id).await.expect("Get attack path");
     eprintln!("Recon Attack: path_nodes={:?}", path.nodes);
-    assert!(path.nodes.len() >= 2, "Attack path should have multiple nodes");
+    assert!(
+        path.nodes.len() >= 2,
+        "Attack path should have multiple nodes"
+    );
 
     eprintln!("=== RECON ATTACK SIMULATION PASSED ===");
 }
@@ -1086,8 +1241,8 @@ async fn test_threat_intel_ioc_integration() {
     let pool = postgres::create_pool(&db_url, 5)
         .await
         .expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     use kohnex_storage::repository::CreateIoc;
@@ -1108,7 +1263,10 @@ async fn test_threat_intel_ioc_integration() {
         })
         .await
         .expect("Upsert IOC");
-    eprintln!("IOC created: id={} type={} value={}", created.id, created.indicator_type, created.indicator_value);
+    eprintln!(
+        "IOC created: id={} type={} value={}",
+        created.id, created.indicator_type, created.indicator_value
+    );
     assert_eq!(created.indicator_type, "ip");
     assert_eq!(created.indicator_value, "203.0.113.99");
     assert_eq!(created.severity, "critical");
@@ -1120,7 +1278,10 @@ async fn test_threat_intel_ioc_integration() {
     let found = lookup.unwrap();
     assert_eq!(found.id, created.id);
     assert_eq!(found.severity, "critical");
-    eprintln!("IOC lookup: id={} severity={} confidence={}", found.id, found.severity, found.confidence);
+    eprintln!(
+        "IOC lookup: id={} severity={} confidence={}",
+        found.id, found.severity, found.confidence
+    );
 
     // Upsert again (update)
     let updated = repo
@@ -1138,24 +1299,45 @@ async fn test_threat_intel_ioc_integration() {
         .expect("Upsert updated IOC");
     assert_eq!(updated.severity, "high");
     assert_eq!(updated.confidence, 0.8);
-    eprintln!("IOC updated: severity={} confidence={}", updated.severity, updated.confidence);
+    eprintln!(
+        "IOC updated: severity={} confidence={}",
+        updated.severity, updated.confidence
+    );
 
     // List IOCs (should include ours)
     let all = repo.list_active(100, 0).await.expect("List IOCs");
-    let ours: Vec<_> = all.iter().filter(|i| i.indicator_value == "203.0.113.99").collect();
+    let ours: Vec<_> = all
+        .iter()
+        .filter(|i| i.indicator_value == "203.0.113.99")
+        .collect();
     assert!(!ours.is_empty(), "Should find our IOC in list");
     eprintln!("IOCs in DB: {}, ours: {}", all.len(), ours.len());
 
     // Deactivate
     repo.deactivate(created.id).await.expect("Deactivate IOC");
-    let after_deactivate = repo.list_active(100, 0).await.expect("List after deactivate");
-    let still_active: Vec<_> = after_deactivate.iter().filter(|i| i.id == created.id).collect();
-    assert!(still_active.is_empty(), "IOC should not appear in active list");
+    let after_deactivate = repo
+        .list_active(100, 0)
+        .await
+        .expect("List after deactivate");
+    let still_active: Vec<_> = after_deactivate
+        .iter()
+        .filter(|i| i.id == created.id)
+        .collect();
+    assert!(
+        still_active.is_empty(),
+        "IOC should not appear in active list"
+    );
     eprintln!("IOC deactivated (not in active list)");
 
     // Log a match
     let match_row = repo
-        .log_match(created.id, Some(created.id), "ioc_match", "203.0.113.99", None)
+        .log_match(
+            created.id,
+            Some(created.id),
+            "ioc_match",
+            "203.0.113.99",
+            None,
+        )
         .await
         .expect("Log match");
     eprintln!("IOC match logged: id={}", match_row.id);
@@ -1165,7 +1347,11 @@ async fn test_threat_intel_ioc_integration() {
     let our_match: Vec<_> = matches.iter().filter(|m| m.ioc_id == created.id).collect();
     assert!(!our_match.is_empty(), "Should find our match in list");
     assert_eq!(our_match[0].match_value, "203.0.113.99");
-    eprintln!("Matches in DB: {}, ours: {}", matches.len(), our_match.len());
+    eprintln!(
+        "Matches in DB: {}, ours: {}",
+        matches.len(),
+        our_match.len()
+    );
 
     eprintln!("=== THREAT INTEL IOC INTEGRATION PASSED ===");
 }
@@ -1181,19 +1367,31 @@ async fn test_cve_mapping_crud() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let repo = CveRepository::new(pool.clone());
 
     // Create mapping
     let created = repo
-        .create(None, "CVE-2024-0001", Some("test desc"), Some(7.5), Some("high"), Some("product_x"))
+        .create(
+            None,
+            "CVE-2024-0001",
+            Some("test desc"),
+            Some(7.5),
+            Some("high"),
+            Some("product_x"),
+        )
         .await
         .expect("Create CVE mapping");
-    eprintln!("CVE mapping created: id={} cve_id={}", created.id, created.cve_id);
+    eprintln!(
+        "CVE mapping created: id={} cve_id={}",
+        created.id, created.cve_id
+    );
     assert_eq!(created.cve_id, "CVE-2024-0001");
     assert_eq!(created.cvss_score, Some(7.5));
     assert!(created.id.to_string().len() > 0);
@@ -1225,9 +1423,11 @@ async fn test_search_repository_methods() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -1248,12 +1448,18 @@ async fn test_search_repository_methods() {
     eprintln!("Entity created: id={} ip={}", entity.id, entity.ip_address);
 
     // Search entity by IP
-    let found = entity_repo.search("10.0.0.99", 10, 0).await.expect("Search entities by IP");
+    let found = entity_repo
+        .search("10.0.0.99", 10, 0)
+        .await
+        .expect("Search entities by IP");
     assert!(!found.is_empty(), "Should find entity by IP");
     eprintln!("Entity search (by IP): {} results", found.len());
 
     // Search entity by user_agent
-    let found_ua = entity_repo.search("search_test_browser", 10, 0).await.expect("Search entities by UA");
+    let found_ua = entity_repo
+        .search("search_test_browser", 10, 0)
+        .await
+        .expect("Search entities by UA");
     eprintln!("Entity search (by UA): {} results", found_ua.len());
 
     // Create an IOC for search
@@ -1273,12 +1479,18 @@ async fn test_search_repository_methods() {
     eprintln!("IOC created: id={} value={}", ioc.id, ioc.indicator_value);
 
     // Search IOC by value
-    let found_ioc = ioc_repo.search("malware-test.example.com", 10, 0).await.expect("Search IOCs");
+    let found_ioc = ioc_repo
+        .search("malware-test.example.com", 10, 0)
+        .await
+        .expect("Search IOCs");
     assert!(!found_ioc.is_empty(), "Should find IOC by value");
     eprintln!("IOC search: {} results", found_ioc.len());
 
     // Search IOC by description
-    let found_ioc_desc = ioc_repo.search("searchable", 10, 0).await.expect("Search IOCs by desc");
+    let found_ioc_desc = ioc_repo
+        .search("searchable", 10, 0)
+        .await
+        .expect("Search IOCs by desc");
     eprintln!("IOC search (by desc): {} results", found_ioc_desc.len());
 
     // Create a campaign for search
@@ -1290,10 +1502,17 @@ async fn test_search_repository_methods() {
         })
         .await
         .expect("Create campaign for search");
-    eprintln!("Campaign created: id={} name={}", campaign.id, campaign.name.as_deref().unwrap_or(""));
+    eprintln!(
+        "Campaign created: id={} name={}",
+        campaign.id,
+        campaign.name.as_deref().unwrap_or("")
+    );
 
     // Search campaign by name
-    let found_camp = campaign_repo.search("search-campaign", 10, 0).await.expect("Search campaigns");
+    let found_camp = campaign_repo
+        .search("search-campaign", 10, 0)
+        .await
+        .expect("Search campaigns");
     assert!(!found_camp.is_empty(), "Should find campaign by name");
     eprintln!("Campaign search: {} results", found_camp.len());
 
@@ -1311,13 +1530,18 @@ async fn test_auth_user_crud() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let repo = UserRepository::new(pool.clone());
-    let email = format!("test_{}@integration.test", uuid::Uuid::new_v4().to_string().split('-').next().unwrap());
+    let email = format!(
+        "test_{}@integration.test",
+        uuid::Uuid::new_v4().to_string().split('-').next().unwrap()
+    );
 
     // Create user
     let user = repo
@@ -1329,13 +1553,19 @@ async fn test_auth_user_crud() {
         })
         .await
         .expect("Create user");
-    eprintln!("User created: id={} email={} role={}", user.id, user.email, user.role);
+    eprintln!(
+        "User created: id={} email={} role={}",
+        user.id, user.email, user.role
+    );
     assert_eq!(user.email, email);
     assert_eq!(user.role, "analyst");
     assert_eq!(user.display_name, "Test User");
 
     // Find by email
-    let found = repo.find_by_email(&email).await.expect("Find user by email");
+    let found = repo
+        .find_by_email(&email)
+        .await
+        .expect("Find user by email");
     assert!(found.is_some(), "Should find user by email");
     let found = found.unwrap();
     assert_eq!(found.id, user.id);
@@ -1373,9 +1603,11 @@ async fn test_geolocation_update_metadata() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let repo = EntityRepository::new(pool.clone());
@@ -1408,13 +1640,18 @@ async fn test_geolocation_update_metadata() {
     eprintln!("Entity metadata updated with geolocation data");
 
     // Verify metadata was stored
-    let updated = repo.find_by_id(entity.id).await.expect("Find updated entity");
+    let updated = repo
+        .find_by_id(entity.id)
+        .await
+        .expect("Find updated entity");
     let stored_meta = serde_json::to_value(&updated.metadata).unwrap_or_default();
     assert_eq!(stored_meta["country"], "United States");
     assert_eq!(stored_meta["city"], "Mountain View");
     assert_eq!(stored_meta["asn"], "AS15169");
-    eprintln!("Entity metadata verified: country={} city={} asn={}",
-        stored_meta["country"], stored_meta["city"], stored_meta["asn"]);
+    eprintln!(
+        "Entity metadata verified: country={} city={} asn={}",
+        stored_meta["country"], stored_meta["city"], stored_meta["asn"]
+    );
 
     // List entities
     let all = repo.list(100, 0).await.expect("List entities");
@@ -1436,9 +1673,11 @@ async fn test_export_csv_repository_data() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     let entity_repo = EntityRepository::new(pool.clone());
@@ -1458,19 +1697,28 @@ async fn test_export_csv_repository_data() {
     eprintln!("Entity created for export: id={}", entity.id);
 
     // Verify entity appears in list
-    let entities = entity_repo.list(100, 0).await.expect("List entities for export");
+    let entities = entity_repo
+        .list(100, 0)
+        .await
+        .expect("List entities for export");
     assert!(!entities.is_empty(), "Should have at least one entity");
     let ours: Vec<_> = entities.iter().filter(|e| e.id == entity.id).collect();
     assert!(!ours.is_empty(), "Our entity should be in the list");
     eprintln!("Entities available for export: {}", entities.len());
 
     // Verify audit repo lists recent logs (may be empty, that's OK)
-    let recent_logs = audit_repo.list_recent(100).await.expect("List recent audit logs");
+    let recent_logs = audit_repo
+        .list_recent(100)
+        .await
+        .expect("List recent audit logs");
     eprintln!("Audit logs available for export: {}", recent_logs.len());
 
     // Test Campaign search (ensures data available for export)
     let campaign_repo = CampaignRepository::new(pool.clone());
-    let campaigns = campaign_repo.find_active().await.expect("Find active campaigns");
+    let campaigns = campaign_repo
+        .find_active()
+        .await
+        .expect("Find active campaigns");
     eprintln!("Active campaigns available for export: {}", campaigns.len());
 
     eprintln!("=== EXPORT CSV DATA AVAILABILITY PASSED ===");
@@ -1487,33 +1735,39 @@ async fn test_retention_cleanup_sql() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
-    let migrations_path = std::env::var("MIGRATIONS_PATH")
-        .unwrap_or_else(|_| "infra/postgres/migrations".into());
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
+    let migrations_path =
+        std::env::var("MIGRATIONS_PATH").unwrap_or_else(|_| "infra/postgres/migrations".into());
     let _ = postgres::run_migrations(&pool, &migrations_path).await;
 
     // Test that retention SQL queries can run without error
     // (they delete nothing in a fresh DB, but validate the SQL is correct)
 
-    let audit_result = sqlx::query(
-        "DELETE FROM audit_logs WHERE created_at < NOW() - $1::interval"
-    )
-        .bind("0 days")
-        .execute(&pool)
-        .await;
+    let audit_result =
+        sqlx::query("DELETE FROM audit_logs WHERE created_at < NOW() - $1::interval")
+            .bind("0 days")
+            .execute(&pool)
+            .await;
     assert!(audit_result.is_ok(), "Audit retention SQL should execute");
     let deleted = audit_result.unwrap().rows_affected();
     eprintln!("Audit retention query executed, rows affected: {}", deleted);
 
-    let risk_result = sqlx::query(
-        "DELETE FROM risk_history WHERE recorded_at < NOW() - $1::interval"
-    )
-        .bind("0 days")
-        .execute(&pool)
-        .await;
-    assert!(risk_result.is_ok(), "Risk history retention SQL should execute");
+    let risk_result =
+        sqlx::query("DELETE FROM risk_history WHERE recorded_at < NOW() - $1::interval")
+            .bind("0 days")
+            .execute(&pool)
+            .await;
+    assert!(
+        risk_result.is_ok(),
+        "Risk history retention SQL should execute"
+    );
     let deleted_risk = risk_result.unwrap().rows_affected();
-    eprintln!("Risk history retention query executed, rows affected: {}", deleted_risk);
+    eprintln!(
+        "Risk history retention query executed, rows affected: {}",
+        deleted_risk
+    );
 
     let ioc_result = sqlx::query(
         "UPDATE threat_intel_iocs SET active = FALSE WHERE expires_at IS NOT NULL AND expires_at < NOW() - $1::interval"
@@ -1523,7 +1777,10 @@ async fn test_retention_cleanup_sql() {
         .await;
     assert!(ioc_result.is_ok(), "IOC retention SQL should execute");
     let deactivated = ioc_result.unwrap().rows_affected();
-    eprintln!("IOC deactivation query executed, rows affected: {}", deactivated);
+    eprintln!(
+        "IOC deactivation query executed, rows affected: {}",
+        deactivated
+    );
 
     eprintln!("=== DATA RETENTION SQL QUERIES PASSED ===");
 }
@@ -1539,7 +1796,9 @@ async fn test_hardening_validate_body_nosql_injection() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
 
     let payloads = vec![
         (r#"{"$gt":""}"#, "$gt"),
@@ -1547,8 +1806,14 @@ async fn test_hardening_validate_body_nosql_injection() {
         (r#"{"ip_address":{"$regex":".*"}}"#, "$regex"),
         (r#"{"$where":"1==1"}"#, "$where"),
         (r#"{"$or":[]}"#, "$or"),
-        (r#"{"ip_address":"8.8.8.8","__proto__":{"is_admin":true}}"#, "__proto__"),
-        (r#"{"ip_address":"8.8.8.8","constructor":{"prototype":{"is_admin":true}}}"#, "constructor"),
+        (
+            r#"{"ip_address":"8.8.8.8","__proto__":{"is_admin":true}}"#,
+            "__proto__",
+        ),
+        (
+            r#"{"ip_address":"8.8.8.8","constructor":{"prototype":{"is_admin":true}}}"#,
+            "constructor",
+        ),
     ];
 
     // Validate that validate_body rejects all dangerous patterns by calling it directly
@@ -1556,7 +1821,10 @@ async fn test_hardening_validate_body_nosql_injection() {
         let result = kohnex_identity::models::IdentityAnalysisRequest::validate_body(body);
         assert!(result.is_err(), "Should reject {pattern}");
         let err = result.unwrap_err();
-        assert!(err.contains(pattern), "Error should mention {pattern}, got: {err}");
+        assert!(
+            err.contains(pattern),
+            "Error should mention {pattern}, got: {err}"
+        );
         eprintln!("  PASS: validate_body rejects {pattern}");
     }
     eprintln!("=== HARDENING: NOSQL INJECTION REJECTION PASSED ===");
@@ -1571,14 +1839,19 @@ async fn test_hardening_validate_body_long_strings() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
 
     let long = "X".repeat(3000);
     let body = format!(r#"{{"ip_address":"8.8.8.8","user_agent":"{}"}}"#, long);
     let result = kohnex_identity::models::IdentityAnalysisRequest::validate_body(&body);
     assert!(result.is_err(), "Should reject field > 2000 chars");
     let err = result.unwrap_err();
-    assert!(err.contains("exceeds maximum length"), "Should mention length limit");
+    assert!(
+        err.contains("exceeds maximum length"),
+        "Should mention length limit"
+    );
     eprintln!("  PASS: validate_body rejects long string field");
 
     // Verify a valid body passes
@@ -1599,12 +1872,15 @@ async fn test_hardening_validate_body_deny_unknown_fields() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
 
     // Test that deny_unknown_fields on the struct works correctly
     // Known valid:
     let valid = r#"{"ip_address":"1.2.3.4","user_agent":"test"}"#;
-    let parsed: Result<kohnex_identity::models::IdentityAnalysisRequest, _> = serde_json::from_str(valid);
+    let parsed: Result<kohnex_identity::models::IdentityAnalysisRequest, _> =
+        serde_json::from_str(valid);
     assert!(parsed.is_ok(), "Known valid fields should deserialize");
     eprintln!("  PASS: deny_unknown_fields accepts known fields");
 
@@ -1614,9 +1890,16 @@ async fn test_hardening_validate_body_deny_unknown_fields() {
     // Actually validate_body will pass because "role" isn't a dangerous pattern.
     // The deny_unknown_fields catches it at deserialization time.
     let vb_result = kohnex_identity::models::IdentityAnalysisRequest::validate_body(unknown);
-    assert!(vb_result.is_ok(), "validate_body should pass for unknown field (no dangerous pattern)");
-    let parsed: Result<kohnex_identity::models::IdentityAnalysisRequest, _> = serde_json::from_str(unknown);
-    assert!(parsed.is_err(), "deny_unknown_fields should reject unknown 'role' field");
+    assert!(
+        vb_result.is_ok(),
+        "validate_body should pass for unknown field (no dangerous pattern)"
+    );
+    let parsed: Result<kohnex_identity::models::IdentityAnalysisRequest, _> =
+        serde_json::from_str(unknown);
+    assert!(
+        parsed.is_err(),
+        "deny_unknown_fields should reject unknown 'role' field"
+    );
     eprintln!("  PASS: deny_unknown_fields rejects extra 'role' field");
 
     eprintln!("=== HARDENING: UNKNOWN FIELDS REJECTION PASSED ===");
@@ -1631,7 +1914,9 @@ async fn test_llm_prompt_repository_log_and_list() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
     let repo = LlmPromptRepository::new(pool);
 
     let entry = CreateLlmPromptLog {
@@ -1669,16 +1954,21 @@ async fn test_llm_rule_repository_crud() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
     let repo = LlmRuleRepository::new(pool);
 
-    let rule = repo.create(&CreateLlmSecurityRule {
-        rule_type: "injection".into(),
-        pattern: r"(?i)test\s+pattern".into(),
-        action: "block".into(),
-        severity: "high".into(),
-        description: Some("integration test rule".into()),
-    }).await.expect("Failed to create rule");
+    let rule = repo
+        .create(&CreateLlmSecurityRule {
+            rule_type: "injection".into(),
+            pattern: r"(?i)test\s+pattern".into(),
+            action: "block".into(),
+            severity: "high".into(),
+            description: Some("integration test rule".into()),
+        })
+        .await
+        .expect("Failed to create rule");
     eprintln!("  PASS: LlmRuleRepository::create, id={}", rule.id);
 
     let rules = repo.list_all().await.expect("Failed to list rules");
@@ -1689,7 +1979,10 @@ async fn test_llm_rule_repository_crud() {
     assert_eq!(toggled.enabled, !rule.enabled);
     eprintln!("  PASS: LlmRuleRepository::toggle");
 
-    let active = repo.find_active_by_type("injection").await.expect("Failed to find active");
+    let active = repo
+        .find_active_by_type("injection")
+        .await
+        .expect("Failed to find active");
     assert!(active.iter().any(|r| r.id == rule.id));
     eprintln!("  PASS: LlmRuleRepository::find_active_by_type");
 
@@ -1710,32 +2003,47 @@ async fn test_llm_prompt_inspector_with_db_rules() {
             return;
         }
     };
-    let pool = postgres::create_pool(&db_url, 5).await.expect("Failed to connect");
+    let pool = postgres::create_pool(&db_url, 5)
+        .await
+        .expect("Failed to connect");
     let rule_repo = LlmRuleRepository::new(pool.clone());
     let prompt_repo = LlmPromptRepository::new(pool);
 
-    let rule = rule_repo.create(&CreateLlmSecurityRule {
-        rule_type: "injection".into(),
-        pattern: r"(?i)mysecretpattern".into(),
-        action: "block".into(),
-        severity: "critical".into(),
-        description: Some("test rule for prompt inspector".into()),
-    }).await.expect("Failed to create rule");
+    let rule = rule_repo
+        .create(&CreateLlmSecurityRule {
+            rule_type: "injection".into(),
+            pattern: r"(?i)mysecretpattern".into(),
+            action: "block".into(),
+            severity: "critical".into(),
+            description: Some("test rule for prompt inspector".into()),
+        })
+        .await
+        .expect("Failed to create rule");
 
     let db_rules = rule_repo.list_all().await.expect("Failed to list rules");
     let active: Vec<_> = db_rules.iter().filter(|r| r.enabled).collect();
-    let to_patterns = |rules: &[&LlmSecurityRuleRow]| -> Vec<kohnex_prompt_inspector::models::RulePattern> {
-        rules.iter().map(|r| {
-            let weight = match r.severity.as_str() {
-                "critical" => 0.95,
-                "high" => 0.8,
-                "medium" => 0.6,
-                _ => 0.3,
-            };
-            kohnex_prompt_inspector::models::RulePattern::new(&r.pattern, &r.pattern, weight)
-        }).collect()
-    };
-    let injection_active: Vec<_> = active.iter().filter(|r| r.rule_type == "injection").copied().collect();
+    let to_patterns =
+        |rules: &[&LlmSecurityRuleRow]| -> Vec<kohnex_prompt_inspector::models::RulePattern> {
+            rules
+                .iter()
+                .map(|r| {
+                    let weight = match r.severity.as_str() {
+                        "critical" => 0.95,
+                        "high" => 0.8,
+                        "medium" => 0.6,
+                        _ => 0.3,
+                    };
+                    kohnex_prompt_inspector::models::RulePattern::new(
+                        &r.pattern, &r.pattern, weight,
+                    )
+                })
+                .collect()
+        };
+    let injection_active: Vec<_> = active
+        .iter()
+        .filter(|r| r.rule_type == "injection")
+        .copied()
+        .collect();
     let patterns = to_patterns(&injection_active);
 
     let mut inspector = kohnex_prompt_inspector::PromptInspector::new();
@@ -1745,7 +2053,10 @@ async fn test_llm_prompt_inspector_with_db_rules() {
     assert!(result.iter().any(|r| r.risk_score > 0.0));
     eprintln!("  PASS: PromptInspector detects DB-injected pattern");
 
-    rule_repo.delete(rule.id).await.expect("Failed to cleanup rule");
+    rule_repo
+        .delete(rule.id)
+        .await
+        .expect("Failed to cleanup rule");
     eprintln!("  PASS: PromptInspector with DB rules works correctly");
     eprintln!("=== LLM: PROMPT INSPECTOR WITH DB RULES PASSED ===");
 }

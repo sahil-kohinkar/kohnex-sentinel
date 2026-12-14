@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::engine::{DefaultThreatVectorEngine, ThreatVectorEngine};
 use crate::models::{
-    NeighborInfo, NeighborsResponse, VectorPathResponse, VectorPrediction, VectorPredictRequest,
+    NeighborInfo, NeighborsResponse, VectorPathResponse, VectorPredictRequest, VectorPrediction,
 };
 
 pub struct ThreatVectorAnalyzer {
@@ -56,4 +56,3 @@ impl ThreatVectorAnalyzer {
         })
     }
 }
-

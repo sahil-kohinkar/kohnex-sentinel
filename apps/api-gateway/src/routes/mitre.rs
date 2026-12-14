@@ -44,9 +44,7 @@ pub fn routes() -> Router<Arc<Mutex<AppState>>> {
         (status = 500, description = "Internal server error"),
     ),
 )]
-async fn list_ttps(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn list_ttps(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let app = state.lock().await;
     match app.mitre_repo.list_ttps().await {
         Ok(ttps) => Json(ttps).into_response(),
@@ -116,13 +114,17 @@ async fn create_mapping(
             .into_response();
     }
     let app = state.lock().await;
-    match app.mitre_repo.create_mapping(
-        req.mitre_id,
-        req.entity_id,
-        req.campaign_id,
-        req.confidence.unwrap_or(0.5),
-        &req.source.unwrap_or_else(|| "manual".into()),
-    ).await {
+    match app
+        .mitre_repo
+        .create_mapping(
+            req.mitre_id,
+            req.entity_id,
+            req.campaign_id,
+            req.confidence.unwrap_or(0.5),
+            &req.source.unwrap_or_else(|| "manual".into()),
+        )
+        .await
+    {
         Ok(m) => (StatusCode::CREATED, Json(serde_json::json!(m))).into_response(),
         Err(e) => (
             StatusCode::INTERNAL_SERVER_ERROR,

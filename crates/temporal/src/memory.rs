@@ -47,7 +47,11 @@ impl ElephantMemory {
         })
     }
 
-    pub async fn load_entity_history(&self, entity_id: Uuid, limit: usize) -> Result<Vec<MemoryRecord>, AppError> {
+    pub async fn load_entity_history(
+        &self,
+        entity_id: Uuid,
+        limit: usize,
+    ) -> Result<Vec<MemoryRecord>, AppError> {
         let dnas = self.dna_repo.find_by_entity(entity_id).await?;
         let records: Vec<MemoryRecord> = dnas
             .into_iter()
@@ -67,7 +71,10 @@ impl ElephantMemory {
         Ok(records)
     }
 
-    pub async fn load_campaign_history(&self, campaign_id: Uuid) -> Result<Vec<MemoryRecord>, AppError> {
+    pub async fn load_campaign_history(
+        &self,
+        campaign_id: Uuid,
+    ) -> Result<Vec<MemoryRecord>, AppError> {
         let campaign = self.campaign_repo.find_by_id(campaign_id).await?;
         Ok(vec![MemoryRecord {
             id: campaign.id,
@@ -83,13 +90,23 @@ impl ElephantMemory {
         }])
     }
 
-    pub async fn find_patterns(&self, entity_id: Uuid, window_hours: f64) -> Result<Vec<MemoryRecord>, AppError> {
+    pub async fn find_patterns(
+        &self,
+        entity_id: Uuid,
+        window_hours: f64,
+    ) -> Result<Vec<MemoryRecord>, AppError> {
         let history = self.load_entity_history(entity_id, 1000).await?;
         let cutoff = Utc::now() - chrono::Duration::hours(window_hours as i64);
-        Ok(history.into_iter().filter(|r| r.timestamp > cutoff).collect())
+        Ok(history
+            .into_iter()
+            .filter(|r| r.timestamp > cutoff)
+            .collect())
     }
 
-    pub async fn get_risk_trajectory(&self, entity_id: Uuid) -> Result<Vec<(DateTime<Utc>, f64)>, AppError> {
+    pub async fn get_risk_trajectory(
+        &self,
+        entity_id: Uuid,
+    ) -> Result<Vec<(DateTime<Utc>, f64)>, AppError> {
         let history = self.load_entity_history(entity_id, 1000).await?;
         let mut trajectory: Vec<(DateTime<Utc>, f64)> = history
             .into_iter()

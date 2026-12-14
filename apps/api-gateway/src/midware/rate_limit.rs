@@ -13,8 +13,8 @@ use tokio::sync::Mutex;
 
 use kohnex_storage::redis::RedisClient;
 
-use crate::state::AppState;
 use super::auth::UserContext;
+use crate::state::AppState;
 
 #[derive(Clone)]
 pub struct RateLimiter {
@@ -39,7 +39,8 @@ impl RateLimiter {
     }
 
     pub async fn check_user(&self, user_id: &str) -> bool {
-        self.check(&format!("{}:user:{}", self.key_prefix, user_id)).await
+        self.check(&format!("{}:user:{}", self.key_prefix, user_id))
+            .await
     }
 
     async fn check(&self, key: &str) -> bool {
@@ -51,7 +52,9 @@ impl RateLimiter {
 
         let mut client = self.redis.clone();
 
-        let _ = client.zremrangebyscore(key, f64::NEG_INFINITY, window_start).await;
+        let _ = client
+            .zremrangebyscore(key, f64::NEG_INFINITY, window_start)
+            .await;
         let count: u64 = client.zcard(key).await.unwrap_or(0);
 
         if count >= self.max_requests {
@@ -71,11 +74,7 @@ fn extract_ip(req: &Request<Body>) -> IpAddr {
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.split(',').next())
         .and_then(|v| v.trim().parse::<IpAddr>().ok())
-        .or_else(|| {
-            req.extensions()
-                .get::<IpAddr>()
-                .copied()
-        })
+        .or_else(|| req.extensions().get::<IpAddr>().copied())
         .unwrap_or_else(|| "127.0.0.1".parse().unwrap())
 }
 
@@ -109,7 +108,13 @@ pub async fn rate_limit_middleware(
 ) -> Response {
     let (general, auth, identity, llm, waitlist) = {
         let app = state.lock().await;
-        (app.rate_limiter.clone(), app.auth_rate_limiter.clone(), app.identity_rate_limiter.clone(), app.llm_rate_limiter.clone(), app.waitlist_rate_limiter.clone())
+        (
+            app.rate_limiter.clone(),
+            app.auth_rate_limiter.clone(),
+            app.identity_rate_limiter.clone(),
+            app.llm_rate_limiter.clone(),
+            app.waitlist_rate_limiter.clone(),
+        )
     };
 
     let ip = extract_ip(&req);

@@ -74,11 +74,17 @@ impl EntityGraph {
     }
 
     pub fn get_edges_from(&self, node_id: Uuid) -> Vec<&GraphEdge> {
-        self.edges.iter().filter(|e| e.source_id == node_id).collect()
+        self.edges
+            .iter()
+            .filter(|e| e.source_id == node_id)
+            .collect()
     }
 
     pub fn get_edges_to(&self, node_id: Uuid) -> Vec<&GraphEdge> {
-        self.edges.iter().filter(|e| e.target_id == node_id).collect()
+        self.edges
+            .iter()
+            .filter(|e| e.target_id == node_id)
+            .collect()
     }
 
     pub fn neighbors(&self, node_id: Uuid) -> Vec<Uuid> {

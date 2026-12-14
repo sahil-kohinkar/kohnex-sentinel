@@ -94,11 +94,7 @@ async fn stream_events(
         }
     }
 
-    let stream = ReceiverStream::new(rx).map(|data| {
-        Ok(Event::default()
-            .event("nats")
-            .data(data))
-    });
+    let stream = ReceiverStream::new(rx).map(|data| Ok(Event::default().event("nats").data(data)));
 
     Sse::new(stream).keep_alive(
         axum::response::sse::KeepAlive::new()

@@ -24,8 +24,12 @@ impl ExplainableRisk {
         prediction_score: f64,
         evidence_count: usize,
     ) -> ExplainableAssessment {
-        let (assessment, factors) =
-            self.risk_engine.calculate_with_details(identity_score, graph_score, memory_score, prediction_score);
+        let (assessment, factors) = self.risk_engine.calculate_with_details(
+            identity_score,
+            graph_score,
+            memory_score,
+            prediction_score,
+        );
 
         let mut reasoning = Vec::new();
 
@@ -33,7 +37,11 @@ impl ExplainableRisk {
             if factor.contribution > 0.2 {
                 reasoning.push(format!(
                     "{}: score {:.2} × weight {:.2} = contribution {:.2} — {}",
-                    factor.name, factor.score, factor.weight, factor.contribution, factor.description
+                    factor.name,
+                    factor.score,
+                    factor.weight,
+                    factor.contribution,
+                    factor.description
                 ));
             }
         }
@@ -57,9 +65,19 @@ impl ExplainableRisk {
 
         let data_quality = self.confidence.score(
             evidence_count,
-            self.confidence.consistency(&[identity_score, graph_score, memory_score, prediction_score]),
+            self.confidence.consistency(&[
+                identity_score,
+                graph_score,
+                memory_score,
+                prediction_score,
+            ]),
             if evidence_count > 0 { 1.0 } else { 0.0 },
-            self.confidence.consistency(&[identity_score, graph_score, memory_score, prediction_score]),
+            self.confidence.consistency(&[
+                identity_score,
+                graph_score,
+                memory_score,
+                prediction_score,
+            ]),
         );
 
         ExplainableAssessment {
@@ -75,7 +93,10 @@ impl ExplainableRisk {
         let mut summary = Vec::new();
         summary.push(format!("Risk: {:.1}%", assessment.total_risk * 100.0));
         summary.push(format!("Confidence: {:.1}%", assessment.confidence * 100.0));
-        summary.push(format!("Data quality: {:.1}%", assessment.data_quality * 100.0));
+        summary.push(format!(
+            "Data quality: {:.1}%",
+            assessment.data_quality * 100.0
+        ));
         summary.push(format!("Evidence count: {}", assessment.evidence_count));
         summary
     }

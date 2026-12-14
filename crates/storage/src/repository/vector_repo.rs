@@ -111,10 +111,7 @@ impl ThreatVectorRepository {
         Ok(rows)
     }
 
-    pub async fn get_neighbors(
-        &self,
-        node_id: Uuid,
-    ) -> Result<Vec<(Uuid, f64)>, AppError> {
+    pub async fn get_neighbors(&self, node_id: Uuid) -> Result<Vec<(Uuid, f64)>, AppError> {
         let rows = sqlx::query_as::<_, (Uuid, f64)>(
             r#"
             SELECT te.destination_node, te.weight

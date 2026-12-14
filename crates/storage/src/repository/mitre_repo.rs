@@ -84,7 +84,10 @@ impl MitreRepository {
         .await
     }
 
-    pub async fn get_mappings_for_entity(&self, entity_id: Uuid) -> Result<Vec<MitreMappingWithTtp>, sqlx::Error> {
+    pub async fn get_mappings_for_entity(
+        &self,
+        entity_id: Uuid,
+    ) -> Result<Vec<MitreMappingWithTtp>, sqlx::Error> {
         sqlx::query_as::<_, MitreMappingWithTtp>(
             r#"
             SELECT m.id, m.mitre_id, m.entity_id, m.campaign_id, m.confidence, m.source, m.mapped_at,
@@ -100,7 +103,10 @@ impl MitreRepository {
         .await
     }
 
-    pub async fn get_mappings_for_campaign(&self, campaign_id: Uuid) -> Result<Vec<MitreMappingWithTtp>, sqlx::Error> {
+    pub async fn get_mappings_for_campaign(
+        &self,
+        campaign_id: Uuid,
+    ) -> Result<Vec<MitreMappingWithTtp>, sqlx::Error> {
         sqlx::query_as::<_, MitreMappingWithTtp>(
             r#"
             SELECT m.id, m.mitre_id, m.entity_id, m.campaign_id, m.confidence, m.source, m.mapped_at,

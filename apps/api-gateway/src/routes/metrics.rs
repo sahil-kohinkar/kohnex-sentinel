@@ -16,7 +16,13 @@ async fn metrics_handler() -> impl IntoResponse {
     let encoder = TextEncoder::new();
     let mut buffer = Vec::new();
     if let Err(e) = encoder.encode(&metric_families, &mut buffer) {
-        return (axum::http::StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to encode metrics: {e}"));
+        return (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Failed to encode metrics: {e}"),
+        );
     }
-    (axum::http::StatusCode::OK, String::from_utf8_lossy(&buffer).to_string())
+    (
+        axum::http::StatusCode::OK,
+        String::from_utf8_lossy(&buffer).to_string(),
+    )
 }

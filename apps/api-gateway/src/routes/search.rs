@@ -58,7 +58,11 @@ async fn search(
 
     let (entity_repo, ioc_repo, campaign_repo) = {
         let app = state.lock().await;
-        (app.entity_repo.clone(), app.ioc_repo.clone(), app.campaign_repo.clone())
+        (
+            app.entity_repo.clone(),
+            app.ioc_repo.clone(),
+            app.campaign_repo.clone(),
+        )
     };
 
     let (entities, iocs, campaigns) = tokio::join!(
@@ -85,7 +89,11 @@ async fn search_entities(
 ) -> Result<Vec<serde_json::Value>, String> {
     repo.search(q, limit, offset)
         .await
-        .map(|v| v.into_iter().map(|e| serde_json::to_value(e).unwrap_or_default()).collect())
+        .map(|v| {
+            v.into_iter()
+                .map(|e| serde_json::to_value(e).unwrap_or_default())
+                .collect()
+        })
         .map_err(|e| format!("entity search: {e}"))
 }
 
@@ -97,7 +105,11 @@ async fn search_iocs(
 ) -> Result<Vec<serde_json::Value>, String> {
     repo.search(q, limit, offset)
         .await
-        .map(|v| v.into_iter().map(|e| serde_json::to_value(e).unwrap_or_default()).collect())
+        .map(|v| {
+            v.into_iter()
+                .map(|e| serde_json::to_value(e).unwrap_or_default())
+                .collect()
+        })
         .map_err(|e| format!("ioc search: {e}"))
 }
 
@@ -109,6 +121,10 @@ async fn search_campaigns(
 ) -> Result<Vec<serde_json::Value>, String> {
     repo.search(q, limit, offset)
         .await
-        .map(|v| v.into_iter().map(|e| serde_json::to_value(e).unwrap_or_default()).collect())
+        .map(|v| {
+            v.into_iter()
+                .map(|e| serde_json::to_value(e).unwrap_or_default())
+                .collect()
+        })
         .map_err(|e| format!("campaign search: {e}"))
 }

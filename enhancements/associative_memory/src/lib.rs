@@ -1,6 +1,6 @@
-pub mod models;
-pub mod engine;
 pub mod analyzer;
+pub mod engine;
+pub mod models;
 
 pub use analyzer::AssociativeMemoryAnalyzer;
 pub use engine::{AssociativeMemoryEngine, DefaultAssociativeMemoryEngine};

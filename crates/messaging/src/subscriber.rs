@@ -27,10 +27,16 @@ impl NatsSubscriber {
         queue_group: &str,
     ) -> Result<Subscriber, async_nats::SubscribeError> {
         let client = self.client.lock().await;
-        client.queue_subscribe(subject.to_string(), queue_group.to_string()).await
+        client
+            .queue_subscribe(subject.to_string(), queue_group.to_string())
+            .await
     }
 
-    pub async fn listen<F, Fut>(&self, subject: &str, handler: F) -> Result<(), async_nats::SubscribeError>
+    pub async fn listen<F, Fut>(
+        &self,
+        subject: &str,
+        handler: F,
+    ) -> Result<(), async_nats::SubscribeError>
     where
         F: Fn(Vec<u8>) -> Fut + Send + Sync + 'static,
         Fut: std::future::Future<Output = ()> + Send,

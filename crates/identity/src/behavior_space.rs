@@ -76,19 +76,32 @@ impl BehaviorSpaceEngine {
             return 0.0;
         }
         let mean: f64 = diffs.iter().sum::<f64>() / diffs.len() as f64;
-        let variance: f64 = diffs.iter().map(|d| (d - mean).powi(2)).sum::<f64>() / diffs.len() as f64;
+        let variance: f64 =
+            diffs.iter().map(|d| (d - mean).powi(2)).sum::<f64>() / diffs.len() as f64;
         let std_dev = variance.sqrt();
         (std_dev / 5.0).clamp(0.0, 1.0)
     }
 
     fn dimension_header_richness(&self, input: &FingerprintInput) -> f64 {
         let mut count = 0.0;
-        if input.accept_language.is_some() { count += 1.0; }
-        if input.accept_encoding.is_some() { count += 1.0; }
-        if input.sec_ch_ua.is_some() { count += 1.0; }
-        if input.sec_ch_ua_platform.is_some() { count += 1.0; }
-        if input.device_memory.is_some() { count += 1.0; }
-        if input.hardware_concurrency.is_some() { count += 1.0; }
+        if input.accept_language.is_some() {
+            count += 1.0;
+        }
+        if input.accept_encoding.is_some() {
+            count += 1.0;
+        }
+        if input.sec_ch_ua.is_some() {
+            count += 1.0;
+        }
+        if input.sec_ch_ua_platform.is_some() {
+            count += 1.0;
+        }
+        if input.device_memory.is_some() {
+            count += 1.0;
+        }
+        if input.hardware_concurrency.is_some() {
+            count += 1.0;
+        }
         count / 6.0
     }
 
@@ -100,7 +113,10 @@ impl BehaviorSpaceEngine {
             if lowercase.contains("headless") || lowercase.contains("phantom") {
                 score += 0.3;
             }
-            if lowercase.contains("python") || lowercase.contains("curl") || lowercase.contains("wget") {
+            if lowercase.contains("python")
+                || lowercase.contains("curl")
+                || lowercase.contains("wget")
+            {
                 score += 0.3;
             }
             if lowercase.contains("axios") || lowercase.contains("node") {
@@ -146,7 +162,10 @@ impl BehaviorSpaceEngine {
         if diffs.len() < 2 {
             return 0.0;
         }
-        let constant_gaps = diffs.windows(2).filter(|w| (w[1] - w[0]).abs() < 0.01).count();
+        let constant_gaps = diffs
+            .windows(2)
+            .filter(|w| (w[1] - w[0]).abs() < 0.01)
+            .count();
         constant_gaps as f64 / diffs.len() as f64
     }
 
@@ -209,7 +228,11 @@ mod tests {
     fn test_build_vector_default_dimensions() {
         let engine = BehaviorSpaceEngine::new();
         let input = test_input();
-        let vector = engine.build_vector(&input, &["/login".into(), "/api/data".into()], &[0.1, 0.2, 0.3]);
+        let vector = engine.build_vector(
+            &input,
+            &["/login".into(), "/api/data".into()],
+            &[0.1, 0.2, 0.3],
+        );
         assert_eq!(vector.len(), 8);
     }
 

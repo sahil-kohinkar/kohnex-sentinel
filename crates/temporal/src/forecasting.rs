@@ -96,7 +96,8 @@ impl ForecastingEngine {
 
         let vals: Vec<f64> = history.iter().map(|(_, v)| *v).collect();
         let mean: f64 = vals.iter().sum::<f64>() / vals.len() as f64;
-        let variance: f64 = vals.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / vals.len() as f64;
+        let variance: f64 =
+            vals.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / vals.len() as f64;
         let std_dev = variance.sqrt();
         (std_dev * 0.5).clamp(0.05, 0.5)
     }

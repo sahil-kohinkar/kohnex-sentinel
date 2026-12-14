@@ -58,9 +58,7 @@ async fn health_check() -> impl IntoResponse {
         (status = 503, description = "Service degraded"),
     ),
 )]
-async fn detailed_health(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn detailed_health(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let mut checks = serde_json::Map::new();
 
     let mut app = state.lock().await;
@@ -120,8 +118,16 @@ async fn list_entities(
     let limit = params.limit.unwrap_or(50).max(1).min(200);
     let offset = params.offset.unwrap_or(0).max(0);
     match app.entity_repo.list(limit, offset).await {
-        Ok(entities) => (axum::http::StatusCode::OK, Json(serde_json::json!(entities))).into_response(),
-        Err(e) => (axum::http::StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()}))).into_response(),
+        Ok(entities) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(entities)),
+        )
+            .into_response(),
+        Err(e) => (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }
 
@@ -150,17 +156,44 @@ async fn enrich_geolocation(
 
     let entity = match entity_repo.find_by_id(id).await {
         Ok(e) => e,
-        Err(_) => return (axum::http::StatusCode::NOT_FOUND, Json(serde_json::json!({"error": "entity not found"}))).into_response(),
+        Err(_) => {
+            return (
+                axum::http::StatusCode::NOT_FOUND,
+                Json(serde_json::json!({"error": "entity not found"})),
+            )
+                .into_response()
+        }
     };
 
     let ip = &entity.ip_address;
-    if ip == "127.0.0.1" || ip == "0.0.0.0" || ip == "::1" || ip.starts_with("10.") || ip.starts_with("192.168.") || ip.starts_with("169.254.") || ip.starts_with("fc") || ip.starts_with("fe80") {
-        return (axum::http::StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "cannot geolocate private IP address"}))).into_response();
+    if ip == "127.0.0.1"
+        || ip == "0.0.0.0"
+        || ip == "::1"
+        || ip.starts_with("10.")
+        || ip.starts_with("192.168.")
+        || ip.starts_with("169.254.")
+        || ip.starts_with("fc")
+        || ip.starts_with("fe80")
+    {
+        return (
+            axum::http::StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": "cannot geolocate private IP address"})),
+        )
+            .into_response();
     }
-    if let Some(octets) = ip.split('.').collect::<Vec<_>>().first().and_then(|o| o.parse::<u8>().ok()) {
+    if let Some(octets) = ip
+        .split('.')
+        .collect::<Vec<_>>()
+        .first()
+        .and_then(|o| o.parse::<u8>().ok())
+    {
         if let Some(second) = ip.split('.').nth(1).and_then(|o| o.parse::<u8>().ok()) {
             if octets == 172 && second >= 16 && second <= 31 {
-                return (axum::http::StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "cannot geolocate private IP address"}))).into_response();
+                return (
+                    axum::http::StatusCode::BAD_REQUEST,
+                    Json(serde_json::json!({"error": "cannot geolocate private IP address"})),
+                )
+                    .into_response();
             }
         }
     }
@@ -231,21 +264,31 @@ async fn analyze_identity(
     body: String,
 ) -> impl IntoResponse {
     if let Err(msg) = IdentityAnalysisRequest::validate_body(&body) {
-        return (axum::http::StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": msg}))).into_response();
+        return (
+            axum::http::StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": msg})),
+        )
+            .into_response();
     }
 
     let request: IdentityAnalysisRequest = match serde_json::from_str(&body) {
         Ok(r) => r,
         Err(e) => {
-            return (axum::http::StatusCode::UNPROCESSABLE_ENTITY, Json(serde_json::json!({"error": format!("Invalid request body: {e}")}))).into_response();
+            return (
+                axum::http::StatusCode::UNPROCESSABLE_ENTITY,
+                Json(serde_json::json!({"error": format!("Invalid request body: {e}")})),
+            )
+                .into_response();
         }
     };
 
     let mut app = state.lock().await;
     match app.analyzer.analyze(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,

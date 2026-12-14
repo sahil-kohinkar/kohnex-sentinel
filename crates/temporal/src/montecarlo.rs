@@ -58,11 +58,17 @@ impl SequentialMonteCarlo {
         }
     }
 
-    pub fn update_weights(&self, particles: &mut [Particle], observation: &HashMap<String, f64>, observation_noise: f64) {
+    pub fn update_weights(
+        &self,
+        particles: &mut [Particle],
+        observation: &HashMap<String, f64>,
+        observation_noise: f64,
+    ) {
         let mut total_weight = 0.0;
 
         for particle in particles.iter_mut() {
-            let likelihood = self.compute_likelihood(&particle.state, observation, observation_noise);
+            let likelihood =
+                self.compute_likelihood(&particle.state, observation, observation_noise);
             particle.weight *= likelihood;
             total_weight += particle.weight;
         }
@@ -139,7 +145,12 @@ impl SequentialMonteCarlo {
         result
     }
 
-    pub fn predict_future(&self, particles: &[Particle], steps: usize, step_size: f64) -> Vec<HashMap<String, f64>> {
+    pub fn predict_future(
+        &self,
+        particles: &[Particle],
+        steps: usize,
+        step_size: f64,
+    ) -> Vec<HashMap<String, f64>> {
         let mut trajectory = Vec::with_capacity(steps);
         let mut current = particles.to_vec();
 
@@ -212,10 +223,21 @@ mod tests {
     fn test_predict_changes_state() {
         let smc = SequentialMonteCarlo::new();
         let mut particles = smc.initialize_particles(&make_test_state());
-        let before: Vec<f64> = particles.iter().map(|p| p.state.get("risk").copied().unwrap_or(0.0)).collect();
+        let before: Vec<f64> = particles
+            .iter()
+            .map(|p| p.state.get("risk").copied().unwrap_or(0.0))
+            .collect();
         smc.predict(&mut particles, 1.0, 0.01);
-        let after: Vec<f64> = particles.iter().map(|p| p.state.get("risk").copied().unwrap_or(0.0)).collect();
-        let changed = before.iter().copied().zip(after.iter().copied()).filter(|(b, a)| (b - a).abs() > 1e-10).count();
+        let after: Vec<f64> = particles
+            .iter()
+            .map(|p| p.state.get("risk").copied().unwrap_or(0.0))
+            .collect();
+        let changed = before
+            .iter()
+            .copied()
+            .zip(after.iter().copied())
+            .filter(|(b, a)| (b - a).abs() > 1e-10)
+            .count();
         assert!(changed > 0);
     }
 

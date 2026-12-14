@@ -86,7 +86,11 @@ async fn ingest_ioc(
     match app.ioc_repo.upsert(&ioc).await {
         Ok(row) => {
             tracing::info!(indicator_type = %row.indicator_type, value = %row.indicator_value, "ioc ingested");
-            (axum::http::StatusCode::CREATED, Json(serde_json::json!(row))).into_response()
+            (
+                axum::http::StatusCode::CREATED,
+                Json(serde_json::json!(row)),
+            )
+                .into_response()
         }
         Err(e) => (
             axum::http::StatusCode::INTERNAL_SERVER_ERROR,
@@ -114,7 +118,11 @@ async fn ingest_iocs_bulk(
     match app.ioc_repo.bulk_upsert(&bulk.indicators).await {
         Ok(rows) => {
             tracing::info!(count = rows.len(), "bulk iocs ingested");
-            (axum::http::StatusCode::CREATED, Json(serde_json::json!({"ingested": rows.len()}))).into_response()
+            (
+                axum::http::StatusCode::CREATED,
+                Json(serde_json::json!({"ingested": rows.len()})),
+            )
+                .into_response()
         }
         Err(e) => (
             axum::http::StatusCode::INTERNAL_SERVER_ERROR,
@@ -193,9 +201,7 @@ async fn lookup_ioc(
         (status = 200, description = "Recent IOC matches", body = Vec<kohnex_storage::repository::ThreatIntelMatchRow>),
     ),
 )]
-async fn list_matches(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn list_matches(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let app = state.lock().await;
     match app.ioc_repo.recent_matches(50).await {
         Ok(rows) => Json(serde_json::json!(rows)).into_response(),

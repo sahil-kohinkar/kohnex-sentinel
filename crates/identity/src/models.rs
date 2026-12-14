@@ -20,8 +20,19 @@ pub struct IdentityAnalysisRequest {
 const MAX_FIELD_LENGTH: usize = 2000;
 
 static DANGEROUS_PATTERNS: &[&str] = &[
-    "$gt", "$ne", "$regex", "$where", "$or", "$and", "$not",
-    "$nor", "$exists", "$size", "$elemMatch", "__proto__", "constructor",
+    "$gt",
+    "$ne",
+    "$regex",
+    "$where",
+    "$or",
+    "$and",
+    "$not",
+    "$nor",
+    "$exists",
+    "$size",
+    "$elemMatch",
+    "__proto__",
+    "constructor",
 ];
 
 impl IdentityAnalysisRequest {
@@ -30,12 +41,14 @@ impl IdentityAnalysisRequest {
 
         for pat in DANGEROUS_PATTERNS {
             if lower.contains(&pat.to_lowercase()) {
-                return Err(format!("Rejected: payload contains forbidden pattern '{pat}'"));
+                return Err(format!(
+                    "Rejected: payload contains forbidden pattern '{pat}'"
+                ));
             }
         }
 
-        let v: serde_json::Value = serde_json::from_str(raw)
-            .map_err(|e| format!("Invalid JSON: {e}"))?;
+        let v: serde_json::Value =
+            serde_json::from_str(raw).map_err(|e| format!("Invalid JSON: {e}"))?;
 
         match &v {
             serde_json::Value::Object(map) => {
@@ -48,7 +61,9 @@ impl IdentityAnalysisRequest {
                         }
                     }
                     if key.len() > MAX_FIELD_LENGTH {
-                        return Err(format!("Key exceeds maximum length of {MAX_FIELD_LENGTH} characters"));
+                        return Err(format!(
+                            "Key exceeds maximum length of {MAX_FIELD_LENGTH} characters"
+                        ));
                     }
                 }
             }

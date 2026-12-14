@@ -1,11 +1,11 @@
-pub mod injection;
-pub mod pii;
 pub mod harmful;
+pub mod injection;
 pub mod models;
+pub mod pii;
 
+pub use harmful::HarmfulContentDetector;
 pub use injection::InjectionDetector;
 pub use pii::PiiDetector;
-pub use harmful::HarmfulContentDetector;
 
 use models::{DetectionResult, RulePattern};
 
@@ -53,7 +53,12 @@ impl PromptInspector {
         ]
     }
 
-    pub fn reload_from_rules(&mut self, injection: Vec<RulePattern>, pii: Vec<RulePattern>, harmful: Vec<RulePattern>) {
+    pub fn reload_from_rules(
+        &mut self,
+        injection: Vec<RulePattern>,
+        pii: Vec<RulePattern>,
+        harmful: Vec<RulePattern>,
+    ) {
         if !injection.is_empty() {
             self.injection.set_patterns(injection);
         }

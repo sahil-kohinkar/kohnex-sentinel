@@ -11,21 +11,23 @@ impl CentralityEngine {
         Self
     }
 
-    pub fn compute_all(&self, graph: &EntityGraph, pagerank_scores: &HashMap<Uuid, f64>) -> Vec<CentralityScore> {
+    pub fn compute_all(
+        &self,
+        graph: &EntityGraph,
+        pagerank_scores: &HashMap<Uuid, f64>,
+    ) -> Vec<CentralityScore> {
         let degree = self.degree_centrality(graph);
         let betweenness = self.betweenness_centrality(graph);
 
         graph
             .nodes
             .iter()
-            .map(|node| {
-                CentralityScore {
-                    node_id: node.id.to_string(),
-                    label: node.label.clone(),
-                    degree: degree.get(&node.id).copied().unwrap_or(0.0),
-                    betweenness: betweenness.get(&node.id).copied().unwrap_or(0.0),
-                    pagerank: pagerank_scores.get(&node.id).copied().unwrap_or(0.0),
-                }
+            .map(|node| CentralityScore {
+                node_id: node.id.to_string(),
+                label: node.label.clone(),
+                degree: degree.get(&node.id).copied().unwrap_or(0.0),
+                betweenness: betweenness.get(&node.id).copied().unwrap_or(0.0),
+                pagerank: pagerank_scores.get(&node.id).copied().unwrap_or(0.0),
             })
             .collect()
     }
@@ -92,10 +94,7 @@ impl CentralityEngine {
                         let v_paths = shortest_paths.get(&v).copied().unwrap_or(0);
                         let n_paths = shortest_paths.get(&neighbor).copied().unwrap_or(0);
                         shortest_paths.insert(neighbor, n_paths + v_paths);
-                        predecessors
-                            .entry(neighbor)
-                            .or_default()
-                            .push(v);
+                        predecessors.entry(neighbor).or_default().push(v);
                     }
                 }
             }

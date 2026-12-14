@@ -119,25 +119,27 @@ pub struct BlockedResponse {
     pub security: SecurityScanResult,
 }
 
-fn run_scan(
-    app: &AppState,
-    text: &str,
-    start: Instant,
-) -> (f64, String, f64, Vec<Value>, u64) {
+fn run_scan(app: &AppState, text: &str, start: Instant) -> (f64, String, f64, Vec<Value>, u64) {
     use sha2::{Digest, Sha256};
 
     let results = app.prompt_inspector.analyze(text);
-    let findings: Vec<Value> = results.iter().flat_map(|r| {
-        r.findings.iter().map(|f| {
-            json!({
-                "detector": r.layer,
-                "pattern": f.pattern,
-                "severity": f.severity,
-                "confidence": r.confidence,
-                "snippet": f.snippet,
-            })
-        }).collect::<Vec<_>>()
-    }).collect();
+    let findings: Vec<Value> = results
+        .iter()
+        .flat_map(|r| {
+            r.findings
+                .iter()
+                .map(|f| {
+                    json!({
+                        "detector": r.layer,
+                        "pattern": f.pattern,
+                        "severity": f.severity,
+                        "confidence": r.confidence,
+                        "snippet": f.snippet,
+                    })
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect();
 
     let risk_score = results.iter().map(|r| r.risk_score).fold(0.0_f64, f64::max);
     let confidence = results.iter().map(|r| r.confidence).fold(0.0_f64, f64::max);
@@ -152,11 +154,18 @@ fn run_scan(
 
     let latency_ms = start.elapsed().as_millis() as u64;
 
-    (risk_score, decision.to_string(), confidence, findings, latency_ms)
+    (
+        risk_score,
+        decision.to_string(),
+        confidence,
+        findings,
+        latency_ms,
+    )
 }
 
 fn extract_prompt_text(messages: &[ChatMessage]) -> String {
-    messages.iter()
+    messages
+        .iter()
         .map(|m| format!("{}: {}", m.role, m.content))
         .collect::<Vec<_>>()
         .join("\n")
@@ -185,57 +194,74 @@ async fn analyze_prompt(
     let mut app = state.lock().await;
 
     let prompt_hash = {
-        use sha2::Sha256;
         use sha2::Digest;
+        use sha2::Sha256;
         format!("{:x}", Sha256::digest(body.prompt.as_bytes()))
     };
 
     if app.check_prompt_cache(&prompt_hash) {
-        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({
-            "error": "duplicate prompt detected, please wait before re-submitting"
-        }))).into_response();
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({
+                "error": "duplicate prompt detected, please wait before re-submitting"
+            })),
+        )
+            .into_response();
     }
 
-    let (risk_score, decision, confidence, findings, latency_ms) = run_scan(&app, &body.prompt, start);
+    let (risk_score, decision, confidence, findings, latency_ms) =
+        run_scan(&app, &body.prompt, start);
 
     let preview: String = body.prompt.chars().take(500).collect();
 
-    let _ = app.llm_prompt_repo.log(&kohnex_storage::repository::CreateLlmPromptLog {
-        user_id: body.user_id,
-        prompt_hash,
-        prompt_preview: Some(preview.clone()),
-        risk_score,
-        decision: decision.clone(),
-        confidence,
-        findings: Some(json!(findings.clone())),
-        latency_ms: latency_ms as i32,
-        model: body.model.clone(),
-        token_count: None,
-    }).await;
+    let _ = app
+        .llm_prompt_repo
+        .log(&kohnex_storage::repository::CreateLlmPromptLog {
+            user_id: body.user_id,
+            prompt_hash,
+            prompt_preview: Some(preview.clone()),
+            risk_score,
+            decision: decision.clone(),
+            confidence,
+            findings: Some(json!(findings.clone())),
+            latency_ms: latency_ms as i32,
+            model: body.model.clone(),
+            token_count: None,
+        })
+        .await;
 
-    let _ = app.nats_client.publish(
-        "llm.prompt.analyzed",
-        json!({
-            "event": "prompt.analyzed",
-            "risk_score": risk_score,
-            "decision": decision,
-            "confidence": confidence,
-            "findings": findings.clone(),
-            "latency_ms": latency_ms,
-            "prompt_preview": preview,
-            "model": body.model,
-            "user_id": body.user_id,
-            "timestamp": chrono::Utc::now().to_rfc3339(),
-        }).to_string().into(),
-    ).await;
+    let _ = app
+        .nats_client
+        .publish(
+            "llm.prompt.analyzed",
+            json!({
+                "event": "prompt.analyzed",
+                "risk_score": risk_score,
+                "decision": decision,
+                "confidence": confidence,
+                "findings": findings.clone(),
+                "latency_ms": latency_ms,
+                "prompt_preview": preview,
+                "model": body.model,
+                "user_id": body.user_id,
+                "timestamp": chrono::Utc::now().to_rfc3339(),
+            })
+            .to_string()
+            .into(),
+        )
+        .await;
 
-    (StatusCode::OK, Json(json!(AnalyzeResponse {
-        risk_score,
-        decision,
-        confidence,
-        findings,
-        latency_ms,
-    }))).into_response()
+    (
+        StatusCode::OK,
+        Json(json!(AnalyzeResponse {
+            risk_score,
+            decision,
+            confidence,
+            findings,
+            latency_ms,
+        })),
+    )
+        .into_response()
 }
 
 #[utoipa::path(
@@ -264,7 +290,8 @@ async fn chat_completions(
             return (
                 StatusCode::SERVICE_UNAVAILABLE,
                 Json(json!({"error": "too many concurrent LLM requests, please retry later"})),
-            ).into_response();
+            )
+                .into_response();
         }
     };
 
@@ -287,12 +314,17 @@ async fn chat_completions(
     };
 
     if app.check_prompt_cache(&prompt_hash) {
-        return (StatusCode::TOO_MANY_REQUESTS, Json(json!({
-            "error": "duplicate prompt detected, please wait before re-submitting"
-        }))).into_response();
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({
+                "error": "duplicate prompt detected, please wait before re-submitting"
+            })),
+        )
+            .into_response();
     }
 
-    let (risk_score, decision, confidence, findings, latency_ms) = run_scan(&app, &combined_text, start);
+    let (risk_score, decision, confidence, findings, latency_ms) =
+        run_scan(&app, &combined_text, start);
 
     let security = SecurityScanResult {
         risk_score,
@@ -302,38 +334,49 @@ async fn chat_completions(
         latency_ms,
     };
 
-    let model = body.model.clone().unwrap_or_else(|| app.config.llm_model.clone());
+    let model = body
+        .model
+        .clone()
+        .unwrap_or_else(|| app.config.llm_model.clone());
     let user_id = body.user.as_ref().and_then(|u| Uuid::parse_str(u).ok());
 
     if decision == "block" {
-        let _ = app.llm_prompt_repo.log(&kohnex_storage::repository::CreateLlmPromptLog {
-            user_id,
-            prompt_hash: prompt_hash.clone(),
-            prompt_preview: Some(preview.clone()),
-            risk_score,
-            decision: "block".into(),
-            confidence,
-            findings: Some(json!(findings.clone())),
-            latency_ms: latency_ms as i32,
-            model: Some(model.clone()),
-            token_count: None,
-        }).await;
+        let _ = app
+            .llm_prompt_repo
+            .log(&kohnex_storage::repository::CreateLlmPromptLog {
+                user_id,
+                prompt_hash: prompt_hash.clone(),
+                prompt_preview: Some(preview.clone()),
+                risk_score,
+                decision: "block".into(),
+                confidence,
+                findings: Some(json!(findings.clone())),
+                latency_ms: latency_ms as i32,
+                model: Some(model.clone()),
+                token_count: None,
+            })
+            .await;
 
-        let _ = app.nats_client.publish(
-            "llm.prompt.analyzed",
-            json!({
-                "event": "prompt.blocked",
-                "risk_score": risk_score,
-                "decision": "block",
-                "confidence": confidence,
-                "findings": findings,
-                "latency_ms": latency_ms,
-                "prompt_preview": preview,
-                "model": model,
-                "user_id": user_id,
-                "timestamp": chrono::Utc::now().to_rfc3339(),
-            }).to_string().into(),
-        ).await;
+        let _ = app
+            .nats_client
+            .publish(
+                "llm.prompt.analyzed",
+                json!({
+                    "event": "prompt.blocked",
+                    "risk_score": risk_score,
+                    "decision": "block",
+                    "confidence": confidence,
+                    "findings": findings,
+                    "latency_ms": latency_ms,
+                    "prompt_preview": preview,
+                    "model": model,
+                    "user_id": user_id,
+                    "timestamp": chrono::Utc::now().to_rfc3339(),
+                })
+                .to_string()
+                .into(),
+            )
+            .await;
 
         return (
             StatusCode::FORBIDDEN,
@@ -341,45 +384,55 @@ async fn chat_completions(
                 error: "Prompt blocked by security policy".into(),
                 security,
             })),
-        ).into_response();
+        )
+            .into_response();
     }
 
     if !app.llm_circuit_breaker.is_available().await {
-        let _ = app.llm_prompt_repo.log(&kohnex_storage::repository::CreateLlmPromptLog {
-            user_id,
-            prompt_hash,
-            prompt_preview: Some(preview.clone()),
-            risk_score,
-            decision: "circuit_open".into(),
-            confidence,
-            findings: Some(json!(findings.clone())),
-            latency_ms: latency_ms as i32,
-            model: Some(model.clone()),
-            token_count: None,
-        }).await;
+        let _ = app
+            .llm_prompt_repo
+            .log(&kohnex_storage::repository::CreateLlmPromptLog {
+                user_id,
+                prompt_hash,
+                prompt_preview: Some(preview.clone()),
+                risk_score,
+                decision: "circuit_open".into(),
+                confidence,
+                findings: Some(json!(findings.clone())),
+                latency_ms: latency_ms as i32,
+                model: Some(model.clone()),
+                token_count: None,
+            })
+            .await;
 
-        let _ = app.nats_client.publish(
-            "llm.prompt.analyzed",
-            json!({
-                "event": "proxy.circuit_open",
-                "risk_score": risk_score,
-                "decision": "circuit_open",
-                "confidence": confidence,
-                "findings": findings,
-                "latency_ms": latency_ms,
-                "prompt_preview": preview,
-                "model": model,
-                "user_id": user_id,
-                "timestamp": chrono::Utc::now().to_rfc3339(),
-            }).to_string().into(),
-        ).await;
+        let _ = app
+            .nats_client
+            .publish(
+                "llm.prompt.analyzed",
+                json!({
+                    "event": "proxy.circuit_open",
+                    "risk_score": risk_score,
+                    "decision": "circuit_open",
+                    "confidence": confidence,
+                    "findings": findings,
+                    "latency_ms": latency_ms,
+                    "prompt_preview": preview,
+                    "model": model,
+                    "user_id": user_id,
+                    "timestamp": chrono::Utc::now().to_rfc3339(),
+                })
+                .to_string()
+                .into(),
+            )
+            .await;
 
         return (
             StatusCode::SERVICE_UNAVAILABLE,
             Json(json!({
                 "error": "LLM provider temporarily unavailable (circuit open)"
             })),
-        ).into_response();
+        )
+            .into_response();
     }
 
     let provider_url = match app.config.llm_provider.as_str() {
@@ -395,11 +448,20 @@ async fn chat_completions(
     let mut req_headers = reqwest::header::HeaderMap::new();
 
     if app.config.llm_provider == "anthropic" {
-        let _ = req_headers.insert("x-api-key", reqwest::header::HeaderValue::from_str(&app.config.llm_api_key).unwrap());
-        let _ = req_headers.insert("anthropic-version", reqwest::header::HeaderValue::from_static("2023-06-01"));
+        let _ = req_headers.insert(
+            "x-api-key",
+            reqwest::header::HeaderValue::from_str(&app.config.llm_api_key).unwrap(),
+        );
+        let _ = req_headers.insert(
+            "anthropic-version",
+            reqwest::header::HeaderValue::from_static("2023-06-01"),
+        );
     } else {
         let auth_val = format!("Bearer {}", app.config.llm_api_key);
-        let _ = req_headers.insert(reqwest::header::AUTHORIZATION, reqwest::header::HeaderValue::from_str(&auth_val).unwrap());
+        let _ = req_headers.insert(
+            reqwest::header::AUTHORIZATION,
+            reqwest::header::HeaderValue::from_str(&auth_val).unwrap(),
+        );
     }
 
     if decision == "escalate" {
@@ -419,71 +481,121 @@ async fn chat_completions(
 
     let nats_subject = "llm.prompt.analyzed";
     let nats_timestamp = chrono::Utc::now().to_rfc3339();
-    let nats_payload = |event: &str, decision_val: &str, resp_model: Option<&str>, tokens: Option<i32>| {
-        json!({
-            "event": event,
-            "risk_score": risk_score,
-            "decision": decision_val,
-            "confidence": confidence,
-            "findings": findings,
-            "latency_ms": latency_ms,
-            "prompt_preview": preview,
-            "model": resp_model,
-            "user_id": user_id,
-            "token_count": tokens,
-            "timestamp": &nats_timestamp,
-        }).to_string().into()
-    };
+    let nats_payload =
+        |event: &str, decision_val: &str, resp_model: Option<&str>, tokens: Option<i32>| {
+            json!({
+                "event": event,
+                "risk_score": risk_score,
+                "decision": decision_val,
+                "confidence": confidence,
+                "findings": findings,
+                "latency_ms": latency_ms,
+                "prompt_preview": preview,
+                "model": resp_model,
+                "user_id": user_id,
+                "token_count": tokens,
+                "timestamp": &nats_timestamp,
+            })
+            .to_string()
+            .into()
+        };
 
-    match client.post(provider_url).headers(req_headers).json(&proxy_body).send().await {
+    match client
+        .post(provider_url)
+        .headers(req_headers)
+        .json(&proxy_body)
+        .send()
+        .await
+    {
         Ok(resp) => {
             let status = resp.status();
-            let resp_body: Value = resp.json().await.unwrap_or(json!({"error": "failed to parse response"}));
+            let resp_body: Value = resp
+                .json()
+                .await
+                .unwrap_or(json!({"error": "failed to parse response"}));
 
             let prompt_tokens = resp_body["usage"]["prompt_tokens"].as_u64().unwrap_or(0) as i32;
-            let completion_tokens = resp_body["usage"]["completion_tokens"].as_u64().unwrap_or(0) as i32;
+            let completion_tokens = resp_body["usage"]["completion_tokens"]
+                .as_u64()
+                .unwrap_or(0) as i32;
 
-            let _ = app.llm_prompt_repo.log(&kohnex_storage::repository::CreateLlmPromptLog {
-                user_id,
-                prompt_hash,
-                prompt_preview: Some(preview.clone()),
-                risk_score,
-                decision: decision.clone(),
-                confidence,
-                findings: Some(json!(findings.clone())),
-                latency_ms: latency_ms as i32,
-                model: Some(model.clone()),
-                token_count: Some(prompt_tokens),
-            }).await;
+            let _ = app
+                .llm_prompt_repo
+                .log(&kohnex_storage::repository::CreateLlmPromptLog {
+                    user_id,
+                    prompt_hash,
+                    prompt_preview: Some(preview.clone()),
+                    risk_score,
+                    decision: decision.clone(),
+                    confidence,
+                    findings: Some(json!(findings.clone())),
+                    latency_ms: latency_ms as i32,
+                    model: Some(model.clone()),
+                    token_count: Some(prompt_tokens),
+                })
+                .await;
 
             if !status.is_success() {
                 app.llm_circuit_breaker.record_failure().await;
-                let _ = app.nats_client.publish(nats_subject, nats_payload("proxy.upstream_error", &decision, None, None)).await;
-                return (StatusCode::BAD_GATEWAY, Json(json!({
-                    "error": "upstream provider error",
-                    "status": status.as_u16(),
-                    "details": resp_body,
-                }))).into_response();
+                let _ = app
+                    .nats_client
+                    .publish(
+                        nats_subject,
+                        nats_payload("proxy.upstream_error", &decision, None, None),
+                    )
+                    .await;
+                return (
+                    StatusCode::BAD_GATEWAY,
+                    Json(json!({
+                        "error": "upstream provider error",
+                        "status": status.as_u16(),
+                        "details": resp_body,
+                    })),
+                )
+                    .into_response();
             }
 
             app.llm_circuit_breaker.record_success().await;
-            let _ = app.nats_client.publish(nats_subject, nats_payload("proxy.completed", &decision, Some(&model), Some(prompt_tokens))).await;
+            let _ = app
+                .nats_client
+                .publish(
+                    nats_subject,
+                    nats_payload(
+                        "proxy.completed",
+                        &decision,
+                        Some(&model),
+                        Some(prompt_tokens),
+                    ),
+                )
+                .await;
 
             let response = ChatCompletionResponse {
                 id: resp_body["id"].as_str().unwrap_or("unknown").into(),
-                object: resp_body["object"].as_str().unwrap_or("chat.completion").into(),
+                object: resp_body["object"]
+                    .as_str()
+                    .unwrap_or("chat.completion")
+                    .into(),
                 created: resp_body["created"].as_u64().unwrap_or(0),
                 model: resp_body["model"].as_str().unwrap_or("").into(),
-                choices: resp_body["choices"].as_array().map(|choices| {
-                    choices.iter().map(|c| ChatChoice {
-                        index: c["index"].as_u64().unwrap_or(0) as u32,
-                        message: ChatResponseMessage {
-                            role: c["message"]["role"].as_str().unwrap_or("assistant").into(),
-                            content: c["message"]["content"].as_str().unwrap_or("").into(),
-                        },
-                        finish_reason: c["finish_reason"].as_str().unwrap_or("stop").into(),
-                    }).collect()
-                }).unwrap_or_default(),
+                choices: resp_body["choices"]
+                    .as_array()
+                    .map(|choices| {
+                        choices
+                            .iter()
+                            .map(|c| ChatChoice {
+                                index: c["index"].as_u64().unwrap_or(0) as u32,
+                                message: ChatResponseMessage {
+                                    role: c["message"]["role"]
+                                        .as_str()
+                                        .unwrap_or("assistant")
+                                        .into(),
+                                    content: c["message"]["content"].as_str().unwrap_or("").into(),
+                                },
+                                finish_reason: c["finish_reason"].as_str().unwrap_or("stop").into(),
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default(),
                 usage: resp_body["usage"].as_object().map(|_| ChatUsage {
                     prompt_tokens: prompt_tokens as u32,
                     completion_tokens: completion_tokens as u32,
@@ -496,24 +608,37 @@ async fn chat_completions(
         }
         Err(e) => {
             app.llm_circuit_breaker.record_failure().await;
-            let _ = app.llm_prompt_repo.log(&kohnex_storage::repository::CreateLlmPromptLog {
-                user_id,
-                prompt_hash,
-                prompt_preview: Some(preview.clone()),
-                risk_score,
-                decision: "error".into(),
-                confidence,
-                findings: Some(json!(findings.clone())),
-                latency_ms: latency_ms as i32,
-                model: Some(model.clone()),
-                token_count: None,
-            }).await;
+            let _ = app
+                .llm_prompt_repo
+                .log(&kohnex_storage::repository::CreateLlmPromptLog {
+                    user_id,
+                    prompt_hash,
+                    prompt_preview: Some(preview.clone()),
+                    risk_score,
+                    decision: "error".into(),
+                    confidence,
+                    findings: Some(json!(findings.clone())),
+                    latency_ms: latency_ms as i32,
+                    model: Some(model.clone()),
+                    token_count: None,
+                })
+                .await;
 
-            let _ = app.nats_client.publish(nats_subject, nats_payload("proxy.error", "error", None, None)).await;
+            let _ = app
+                .nats_client
+                .publish(
+                    nats_subject,
+                    nats_payload("proxy.error", "error", None, None),
+                )
+                .await;
 
-            (StatusCode::BAD_GATEWAY, Json(json!({
-                "error": format!("upstream request failed: {}", e),
-            }))).into_response()
+            (
+                StatusCode::BAD_GATEWAY,
+                Json(json!({
+                    "error": format!("upstream request failed: {}", e),
+                })),
+            )
+                .into_response()
         }
     }
 }
@@ -539,7 +664,11 @@ async fn list_logs(
     let offset = query.offset.unwrap_or(0);
     match app.llm_prompt_repo.list_recent(limit, offset).await {
         Ok(logs) => Json(json!({"logs": logs})).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }
 
@@ -551,13 +680,15 @@ async fn list_logs(
         (status = 200, description = "LLM gateway statistics"),
     ),
 )]
-async fn get_stats(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn get_stats(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let app = state.lock().await;
     match app.llm_prompt_repo.stats().await {
         Ok(stats) => Json(json!(stats)).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }
 
@@ -569,13 +700,15 @@ async fn get_stats(
         (status = 200, description = "List of security rules"),
     ),
 )]
-async fn list_rules(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn list_rules(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let app = state.lock().await;
     match app.llm_rule_repo.list_all().await {
         Ok(rules) => Json(json!({"rules": rules})).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }
 
@@ -593,10 +726,26 @@ async fn reload_inspector_from_db(app: &mut AppState) {
                 kohnex_prompt_inspector::models::RulePattern::new(&r.pattern, &r.pattern, weight)
             }).collect()
         };
-        let injection: Vec<_> = active.iter().filter(|r| r.rule_type == "injection").copied().collect();
-        let pii: Vec<_> = active.iter().filter(|r| r.rule_type == "pii").copied().collect();
-        let harmful: Vec<_> = active.iter().filter(|r| r.rule_type == "harmful").copied().collect();
-        app.prompt_inspector.reload_from_rules(to_patterns(&injection), to_patterns(&pii), to_patterns(&harmful));
+        let injection: Vec<_> = active
+            .iter()
+            .filter(|r| r.rule_type == "injection")
+            .copied()
+            .collect();
+        let pii: Vec<_> = active
+            .iter()
+            .filter(|r| r.rule_type == "pii")
+            .copied()
+            .collect();
+        let harmful: Vec<_> = active
+            .iter()
+            .filter(|r| r.rule_type == "harmful")
+            .copied()
+            .collect();
+        app.prompt_inspector.reload_from_rules(
+            to_patterns(&injection),
+            to_patterns(&pii),
+            to_patterns(&harmful),
+        );
     }
 }
 
@@ -614,18 +763,26 @@ async fn create_rule(
     Json(body): Json<CreateRuleRequest>,
 ) -> impl IntoResponse {
     let mut app = state.lock().await;
-    match app.llm_rule_repo.create(&kohnex_storage::repository::CreateLlmSecurityRule {
-        rule_type: body.rule_type,
-        pattern: body.pattern,
-        action: body.action,
-        severity: body.severity,
-        description: body.description,
-    }).await {
+    match app
+        .llm_rule_repo
+        .create(&kohnex_storage::repository::CreateLlmSecurityRule {
+            rule_type: body.rule_type,
+            pattern: body.pattern,
+            action: body.action,
+            severity: body.severity,
+            description: body.description,
+        })
+        .await
+    {
         Ok(rule) => {
             reload_inspector_from_db(&mut app).await;
             (StatusCode::CREATED, Json(json!(rule))).into_response()
         }
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }
 
@@ -650,7 +807,11 @@ async fn delete_rule(
             reload_inspector_from_db(&mut app).await;
             Json(json!({"deleted": true})).into_response()
         }
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }
 
@@ -675,6 +836,10 @@ async fn toggle_rule(
             reload_inspector_from_db(&mut app).await;
             Json(json!(rule)).into_response()
         }
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }

@@ -32,7 +32,10 @@ impl FingerprintEngine {
             .as_ref()
             .map(|ua| self.hash_sha256(ua))
             .unwrap_or_default();
-        let tls_hash = fingerprint.tls_fingerprint.as_ref().map(|t| self.hash_sha256(t));
+        let tls_hash = fingerprint
+            .tls_fingerprint
+            .as_ref()
+            .map(|t| self.hash_sha256(t));
 
         let mut hasher = Sha256::new();
         hasher.update(ip_hash.as_bytes());

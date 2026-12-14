@@ -74,12 +74,7 @@ impl RedisClient {
             .await
     }
 
-    pub async fn zremrangebyscore(
-        &mut self,
-        key: &str,
-        min: f64,
-        max: f64,
-    ) -> RedisResult<u64> {
+    pub async fn zremrangebyscore(&mut self, key: &str, min: f64, max: f64) -> RedisResult<u64> {
         let min_str = if min == f64::NEG_INFINITY {
             "-inf".to_string()
         } else {

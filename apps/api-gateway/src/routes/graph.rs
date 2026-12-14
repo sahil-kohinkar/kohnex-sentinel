@@ -40,9 +40,11 @@ async fn build_graph(
     }
     let app = state.lock().await;
     match app.graph_analyzer.analyze(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,
@@ -63,9 +65,7 @@ async fn build_graph(
         (status = 500, description = "Internal server error", body = inline(crate::routes::identity::ErrorResponse)),
     ),
 )]
-async fn analyze_graph(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn analyze_graph(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let app = state.lock().await;
     let request = GraphBuildRequest {
         entity_id: None,
@@ -74,11 +74,15 @@ async fn analyze_graph(
         depth: Some(3),
     };
     match app.graph_analyzer.analyze(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
-        Err(e) => {
-            (axum::http::StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()}))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
+        Err(e) => (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({"error": e.to_string()})),
+        )
+            .into_response(),
     }
 }

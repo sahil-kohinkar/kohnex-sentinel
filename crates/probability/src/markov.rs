@@ -74,12 +74,7 @@ impl MarkovChain {
         let from_idx = self.state_index(from);
         let to_idx = self.state_index(to);
         match (from_idx, to_idx) {
-            (Some(f), Some(t)) => {
-                self.transition_matrix
-                    .get(&(f, t))
-                    .copied()
-                    .unwrap_or(0.0)
-            }
+            (Some(f), Some(t)) => self.transition_matrix.get(&(f, t)).copied().unwrap_or(0.0),
             _ => 0.0,
         }
     }

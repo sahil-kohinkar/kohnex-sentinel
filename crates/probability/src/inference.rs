@@ -20,7 +20,8 @@ impl InferenceEngine {
     pub fn combine_with_weights(&self, scores: &[(&str, f64, f64)]) -> f64 {
         let probabilities: Vec<f64> = scores.iter().map(|(_, score, _)| *score).collect();
         let weights: Vec<f64> = scores.iter().map(|(_, _, weight)| *weight).collect();
-        self.bayes.weighted_bayesian_average(&probabilities, &weights)
+        self.bayes
+            .weighted_bayesian_average(&probabilities, &weights)
     }
 
     pub fn fuse_scores(
@@ -92,7 +93,8 @@ impl InferenceEngine {
             return 1.0;
         }
         let mean: f64 = scores.iter().sum::<f64>() / scores.len() as f64;
-        let variance: f64 = scores.iter().map(|s| (s - mean).powi(2)).sum::<f64>() / scores.len() as f64;
+        let variance: f64 =
+            scores.iter().map(|s| (s - mean).powi(2)).sum::<f64>() / scores.len() as f64;
         let std_dev = variance.sqrt();
         (1.0 - std_dev).clamp(0.0, 1.0)
     }
@@ -148,7 +150,11 @@ mod tests {
     #[test]
     fn test_majority_vote_all_agree() {
         let engine = InferenceEngine::new();
-        let votes = [("identity", 0.8, 0.9), ("graph", 0.7, 0.8), ("temporal", 0.9, 0.7)];
+        let votes = [
+            ("identity", 0.8, 0.9),
+            ("graph", 0.7, 0.8),
+            ("temporal", 0.9, 0.7),
+        ];
         let result = engine.majority_vote(&votes);
         assert!(result > 0.5);
     }

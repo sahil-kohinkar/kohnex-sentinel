@@ -1,12 +1,7 @@
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-use axum::{
-    extract::State,
-    response::IntoResponse,
-    routing::post,
-    Json, Router,
-};
+use axum::{extract::State, response::IntoResponse, routing::post, Json, Router};
 use uuid::Uuid;
 
 use crate::state::AppState;
@@ -23,18 +18,25 @@ async fn check_ioc_for_entity(
     entity_id: Uuid,
 ) -> Option<f64> {
     let entity = app.entity_repo.find_by_id(entity_id).await.ok()?;
-    let matches = app.ioc_repo.lookup_by_entity_ip(&entity.ip_address).await.ok()?;
+    let matches = app
+        .ioc_repo
+        .lookup_by_entity_ip(&entity.ip_address)
+        .await
+        .ok()?;
     if matches.is_empty() {
         return None;
     }
 
     // Score based on highest IOC severity
-    let max_severity = matches.iter().map(|ioc| match ioc.severity.as_str() {
-        "critical" => 0.95,
-        "high" => 0.85,
-        "medium" => 0.65,
-        _ => 0.45,
-    }).fold(0.0f64, f64::max);
+    let max_severity = matches
+        .iter()
+        .map(|ioc| match ioc.severity.as_str() {
+            "critical" => 0.95,
+            "high" => 0.85,
+            "medium" => 0.65,
+            _ => 0.45,
+        })
+        .fold(0.0f64, f64::max);
 
     Some(max_severity)
 }
@@ -72,7 +74,11 @@ async fn generate_decision(
                     .with_label_values(&[&vote.action, &vote.layer])
                     .inc();
             }
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
+            (
+                axum::http::StatusCode::OK,
+                Json(serde_json::json!(response)),
+            )
+                .into_response()
         }
         Err(e) => {
             let status = match &e {
@@ -102,9 +108,11 @@ async fn preserve_evidence(
 ) -> impl IntoResponse {
     let app = state.lock().await;
     match app.oracle_analyzer.preserve_evidence(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::CREATED, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::CREATED,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,

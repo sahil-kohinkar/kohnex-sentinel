@@ -7,9 +7,7 @@ use axum::{
     middleware::Next,
     response::Response,
 };
-use prometheus::{
-    register_counter_vec, register_histogram_vec, CounterVec, HistogramVec,
-};
+use prometheus::{register_counter_vec, register_histogram_vec, CounterVec, HistogramVec};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -53,34 +51,63 @@ pub fn oracle_decisions() -> &'static CounterVec {
 }
 
 fn normalize_path(path: &str) -> &str {
-    if path.starts_with("/health") { "/health" }
-    else if path.starts_with("/auth/") { "/auth/*" }
-    else if path.starts_with("/entities") { "/entities" }
-    else if path.starts_with("/identity") { "/identity/*" }
-    else if path.starts_with("/graph") { "/graph/*" }
-    else if path.starts_with("/temporal") { "/temporal/*" }
-    else if path.starts_with("/probability") { "/probability/*" }
-    else if path.starts_with("/oracle") { "/oracle/*" }
-    else if path.starts_with("/decision") { "/decision/*" }
-    else if path.starts_with("/evidence") { "/evidence/*" }
-    else if path.starts_with("/habituation") { "/habituation/*" }
-    else if path.starts_with("/vector") { "/vector/*" }
-    else if path.starts_with("/association") { "/association/*" }
-    else if path.starts_with("/alerts") { "/alerts/*" }
-    else if path.starts_with("/events") { "/events/*" }
-    else if path.starts_with("/threat-intel") { "/threat-intel/*" }
-    else if path.starts_with("/webhooks") { "/webhooks/*" }
-    else if path.starts_with("/mitre") { "/mitre/*" }
-    else if path.starts_with("/search") { "/search" }
-    else if path.starts_with("/cve") { "/cve/*" }
-    else if path.starts_with("/llm") { "/llm/*" }
-    else if path.starts_with("/export") { "/export/*" }
-    else if path.starts_with("/settings") { "/settings/*" }
-    else if path.starts_with("/waitlist") { "/waitlist/*" }
-    else if path.starts_with("/metrics") { "/metrics" }
-    else if path.starts_with("/swagger-ui") { "/swagger-ui" }
-    else if path.starts_with("/openapi.json") { "/openapi.json" }
-    else { "/other" }
+    if path.starts_with("/health") {
+        "/health"
+    } else if path.starts_with("/auth/") {
+        "/auth/*"
+    } else if path.starts_with("/entities") {
+        "/entities"
+    } else if path.starts_with("/identity") {
+        "/identity/*"
+    } else if path.starts_with("/graph") {
+        "/graph/*"
+    } else if path.starts_with("/temporal") {
+        "/temporal/*"
+    } else if path.starts_with("/probability") {
+        "/probability/*"
+    } else if path.starts_with("/oracle") {
+        "/oracle/*"
+    } else if path.starts_with("/decision") {
+        "/decision/*"
+    } else if path.starts_with("/evidence") {
+        "/evidence/*"
+    } else if path.starts_with("/habituation") {
+        "/habituation/*"
+    } else if path.starts_with("/vector") {
+        "/vector/*"
+    } else if path.starts_with("/association") {
+        "/association/*"
+    } else if path.starts_with("/alerts") {
+        "/alerts/*"
+    } else if path.starts_with("/events") {
+        "/events/*"
+    } else if path.starts_with("/threat-intel") {
+        "/threat-intel/*"
+    } else if path.starts_with("/webhooks") {
+        "/webhooks/*"
+    } else if path.starts_with("/mitre") {
+        "/mitre/*"
+    } else if path.starts_with("/search") {
+        "/search"
+    } else if path.starts_with("/cve") {
+        "/cve/*"
+    } else if path.starts_with("/llm") {
+        "/llm/*"
+    } else if path.starts_with("/export") {
+        "/export/*"
+    } else if path.starts_with("/settings") {
+        "/settings/*"
+    } else if path.starts_with("/waitlist") {
+        "/waitlist/*"
+    } else if path.starts_with("/metrics") {
+        "/metrics"
+    } else if path.starts_with("/swagger-ui") {
+        "/swagger-ui"
+    } else if path.starts_with("/openapi.json") {
+        "/openapi.json"
+    } else {
+        "/other"
+    }
 }
 
 pub async fn telemetry_middleware(

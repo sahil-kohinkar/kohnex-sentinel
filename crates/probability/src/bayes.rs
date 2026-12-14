@@ -55,14 +55,22 @@ impl BayesianEngine {
         (weighted_sum / total_weight).clamp(0.0, 1.0)
     }
 
-    pub fn evidence_likelihood(&self, match_count: usize, total_count: usize, base_rate: f64) -> (f64, f64) {
+    pub fn evidence_likelihood(
+        &self,
+        match_count: usize,
+        total_count: usize,
+        base_rate: f64,
+    ) -> (f64, f64) {
         if total_count == 0 {
             return (base_rate, 1.0 - base_rate);
         }
         let ratio = match_count as f64 / total_count as f64;
         let likelihood_true = base_rate * (1.0 + ratio) / (1.0 + base_rate);
         let likelihood_false = (1.0 - base_rate) * (1.0 + (1.0 - ratio)) / (2.0 - base_rate);
-        (likelihood_true.clamp(0.01, 0.99), likelihood_false.clamp(0.01, 0.99))
+        (
+            likelihood_true.clamp(0.01, 0.99),
+            likelihood_false.clamp(0.01, 0.99),
+        )
     }
 
     pub fn entropy(&self, probability: f64) -> f64 {

@@ -39,10 +39,7 @@ impl FutureRiskEngine {
         let predicted_risk = estimate.get("risk").copied().unwrap_or(current_risk);
 
         let confidence_map = self.montecarlo.estimate_with_confidence(&particles);
-        let confidence = confidence_map
-            .get("risk")
-            .map(|(_, c)| *c)
-            .unwrap_or(0.5);
+        let confidence = confidence_map.get("risk").map(|(_, c)| *c).unwrap_or(0.5);
 
         let volatility = self.calculate_volatility(risk_trajectory);
 
@@ -77,10 +74,7 @@ impl FutureRiskEngine {
         }
 
         let predicted_attacks = if predicted_risk > 0.7 {
-            vec![
-                "credential_stuffing".into(),
-                "privilege_escalation".into(),
-            ]
+            vec!["credential_stuffing".into(), "privilege_escalation".into()]
         } else if predicted_risk > 0.4 {
             vec!["enumeration".into()]
         } else {

@@ -22,8 +22,12 @@ pub struct RegisterRequest {
     pub role: String,
 }
 
-fn default_display_name() -> String { String::new() }
-fn default_role() -> String { "viewer".into() }
+fn default_display_name() -> String {
+    String::new()
+}
+fn default_role() -> String {
+    "viewer".into()
+}
 
 #[derive(Debug, Deserialize, utoipa::ToSchema)]
 pub struct LoginRequest {
@@ -96,10 +100,20 @@ async fn register(
 
     let (user_repo, jwt_secret, bcrypt_cost, jwt_expiry) = {
         let app = state.lock().await;
-        (app.user_repo.clone(), app.config.jwt_secret.clone(), app.config.bcrypt_cost, app.config.jwt_expiry_hours)
+        (
+            app.user_repo.clone(),
+            app.config.jwt_secret.clone(),
+            app.config.bcrypt_cost,
+            app.config.jwt_expiry_hours,
+        )
     };
 
-    if user_repo.find_by_email(&req.email).await.unwrap_or(None).is_some() {
+    if user_repo
+        .find_by_email(&req.email)
+        .await
+        .unwrap_or(None)
+        .is_some()
+    {
         return (
             StatusCode::CONFLICT,
             Json(serde_json::json!({"error": "email already registered"})),
@@ -116,12 +130,15 @@ async fn register(
         }
     };
 
-    let user = match user_repo.create(&kohnex_storage::repository::CreateUser {
-        email: req.email.clone(),
-        password_hash,
-        display_name: req.display_name.clone(),
-        role: req.role.clone(),
-    }).await {
+    let user = match user_repo
+        .create(&kohnex_storage::repository::CreateUser {
+            email: req.email.clone(),
+            password_hash,
+            display_name: req.display_name.clone(),
+            role: req.role.clone(),
+        })
+        .await
+    {
         Ok(u) => u,
         Err(e) => {
             return (
@@ -131,12 +148,7 @@ async fn register(
         }
     };
 
-    let token = match create_token(
-        &user.id.to_string(),
-        &user.role,
-        &jwt_secret,
-        jwt_expiry,
-    ) {
+    let token = match create_token(&user.id.to_string(), &user.role, &jwt_secret, jwt_expiry) {
         Ok(t) => t,
         Err(_) => {
             return (
@@ -176,7 +188,11 @@ async fn login(
 ) -> impl IntoResponse {
     let (user_repo, jwt_secret, jwt_expiry) = {
         let app = state.lock().await;
-        (app.user_repo.clone(), app.config.jwt_secret.clone(), app.config.jwt_expiry_hours)
+        (
+            app.user_repo.clone(),
+            app.config.jwt_secret.clone(),
+            app.config.jwt_expiry_hours,
+        )
     };
 
     let user = match user_repo.find_by_email(&req.email).await {
@@ -193,7 +209,11 @@ async fn login(
     let valid = match &user {
         Some(u) => bcrypt::verify(&req.password, &u.password_hash).unwrap_or(false),
         None => {
-            bcrypt::verify(&req.password, "$2b$12$dummyhashdummyhashdummyhashdummyhashdummyhashdu").unwrap_or(false);
+            bcrypt::verify(
+                &req.password,
+                "$2b$12$dummyhashdummyhashdummyhashdummyhashdummyhashdu",
+            )
+            .unwrap_or(false);
             false
         }
     };
@@ -215,12 +235,7 @@ async fn login(
         }
     };
 
-    let token = match create_token(
-        &user.id.to_string(),
-        &user.role,
-        &jwt_secret,
-        jwt_expiry,
-    ) {
+    let token = match create_token(&user.id.to_string(), &user.role, &jwt_secret, jwt_expiry) {
         Ok(t) => t,
         Err(_) => {
             return (

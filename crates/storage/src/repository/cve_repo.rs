@@ -25,7 +25,15 @@ impl CveRepository {
         Self { pool }
     }
 
-    pub async fn create(&self, ioc_id: Option<Uuid>, cve_id: &str, description: Option<&str>, cvss_score: Option<f64>, severity: Option<&str>, affected_product: Option<&str>) -> Result<CveMappingRow, sqlx::Error> {
+    pub async fn create(
+        &self,
+        ioc_id: Option<Uuid>,
+        cve_id: &str,
+        description: Option<&str>,
+        cvss_score: Option<f64>,
+        severity: Option<&str>,
+        affected_product: Option<&str>,
+    ) -> Result<CveMappingRow, sqlx::Error> {
         let row = sqlx::query_as::<_, CveMappingRow>(
             r#"
             INSERT INTO cve_mappings (ioc_id, cve_id, description, cvss_score, severity, affected_product)
@@ -61,7 +69,11 @@ impl CveRepository {
         .await
     }
 
-    pub async fn list_all(&self, limit: i64, offset: i64) -> Result<Vec<CveMappingRow>, sqlx::Error> {
+    pub async fn list_all(
+        &self,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<CveMappingRow>, sqlx::Error> {
         sqlx::query_as::<_, CveMappingRow>(
             r#"
             SELECT id, ioc_id, cve_id, description, cvss_score, severity, affected_product, vector_string, matched_at

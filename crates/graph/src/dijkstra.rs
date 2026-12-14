@@ -1,5 +1,5 @@
-use std::collections::{BinaryHeap, HashMap};
 use std::cmp::Ordering;
+use std::collections::{BinaryHeap, HashMap};
 use uuid::Uuid;
 
 use crate::models::{AttackPath, EntityGraph, GraphEdge};
@@ -35,12 +35,7 @@ impl DijkstraEngine {
         Self
     }
 
-    pub fn shortest_path(
-        &self,
-        graph: &EntityGraph,
-        start: Uuid,
-        end: Uuid,
-    ) -> Option<AttackPath> {
+    pub fn shortest_path(&self, graph: &EntityGraph, start: Uuid, end: Uuid) -> Option<AttackPath> {
         let mut distances: HashMap<Uuid, f64> = HashMap::new();
         let mut previous: HashMap<Uuid, Uuid> = HashMap::new();
         let mut heap = BinaryHeap::new();

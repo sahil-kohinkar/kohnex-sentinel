@@ -1,6 +1,6 @@
+use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
-use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, sqlx::FromRow, Serialize, Deserialize)]
 pub struct LlmSecurityRuleRow {
@@ -33,7 +33,10 @@ impl LlmRuleRepository {
         Self { pool }
     }
 
-    pub async fn create(&self, rule: &CreateLlmSecurityRule) -> Result<LlmSecurityRuleRow, sqlx::Error> {
+    pub async fn create(
+        &self,
+        rule: &CreateLlmSecurityRule,
+    ) -> Result<LlmSecurityRuleRow, sqlx::Error> {
         let row = sqlx::query_as::<_, LlmSecurityRuleRow>(
             r#"
             INSERT INTO llm_security_rules (rule_type, pattern, action, severity, description)
@@ -85,7 +88,10 @@ impl LlmRuleRepository {
         Ok(row)
     }
 
-    pub async fn find_active_by_type(&self, rule_type: &str) -> Result<Vec<LlmSecurityRuleRow>, sqlx::Error> {
+    pub async fn find_active_by_type(
+        &self,
+        rule_type: &str,
+    ) -> Result<Vec<LlmSecurityRuleRow>, sqlx::Error> {
         let rows = sqlx::query_as::<_, LlmSecurityRuleRow>(
             r#"
             SELECT id, rule_type, pattern, action, severity, description, enabled, created_at

@@ -1,99 +1,48 @@
 use utoipa::OpenApi;
 
+use crate::routes::auth::{AuthResponse, LoginRequest, RegisterRequest, UserProfile};
+use crate::routes::cve::{CreateCveMappingParams, CveSearchParams, ListParams};
+use crate::routes::llm_gateway::{
+    AnalyzeRequest, AnalyzeResponse, BlockedResponse, ChatCompletionRequest,
+    ChatCompletionResponse, ChatMessage, CreateRuleRequest, SecurityScanResult,
+};
+use crate::routes::mitre::{EntityQuery, MapRequest};
+use crate::routes::retention_settings::RetentionConfig;
+use crate::routes::search::{SearchParams, SearchResults};
+use crate::routes::webhooks::CreateWebhookRequest;
 use kohnex_associative_memory::models::{
-    AssociationMemory,
-    AssociationResult,
-    AssociationStatsResponse,
-    EventSequence,
-    LearnPatternRequest,
-    LearnPatternResponse,
-    QueryPatternRequest,
-};
-use kohnex_habituation::models::{
-    HabituationInput,
-    HabituationPattern,
-    NoiseResult,
-    PatternStatsResponse,
-    RegisterPatternRequest,
-    RegisterPatternResponse,
-};
-use kohnex_identity::models::{
-    IdentityAnalysisRequest,
-    IdentityAnalysisResponse,
-    SimilarEntity,
+    AssociationMemory, AssociationResult, AssociationStatsResponse, EventSequence,
+    LearnPatternRequest, LearnPatternResponse, QueryPatternRequest,
 };
 use kohnex_graph::models::{
-    AttackPath,
-    CentralityScore,
-    EntityGraph,
-    GraphAnalysisResponse,
-    GraphBuildRequest,
-    GraphEdge,
-    GraphNode,
-    NodeType,
-    RelationshipResult,
+    AttackPath, CentralityScore, EntityGraph, GraphAnalysisResponse, GraphBuildRequest, GraphEdge,
+    GraphNode, NodeType, RelationshipResult,
 };
-use kohnex_temporal::models::{
-    AttackChain,
-    AttackStage,
-    ForecastPoint,
-    FutureRiskScore,
-    MemoryQuery,
-    MemoryRecord,
-    PredictionResult,
-    RiskFactor,
-    TemporalAnalysisRequest,
-    TemporalAnalysisResponse,
+use kohnex_habituation::models::{
+    HabituationInput, HabituationPattern, NoiseResult, PatternStatsResponse,
+    RegisterPatternRequest, RegisterPatternResponse,
+};
+use kohnex_identity::models::{IdentityAnalysisRequest, IdentityAnalysisResponse, SimilarEntity};
+use kohnex_oracle::models::{
+    DecisionAction, DecisionRequest, DecisionResponse, EvidenceRecord, EvidenceRequest,
+    EvidenceResponse, LayerVote, OracleDecision, QuorumResult, QuorumSummary, VoteSummary,
 };
 use kohnex_probability::models::{
-    CalculationDetails,
-    CombinedRiskRequest,
-    ExplainableAssessment,
-    MarkovState,
-    ProbabilityAnalysisRequest,
-    ProbabilityAnalysisResponse,
-    RiskAssessment,
-    RiskAssessmentRequest,
-    RiskAssessmentResponse,
-    RiskFactorDetail,
-    RiskScoreRecord,
-};
-use kohnex_oracle::models::{
-    DecisionAction,
-    DecisionRequest,
-    DecisionResponse,
-    EvidenceRequest,
-    EvidenceResponse,
-    EvidenceRecord,
-    LayerVote,
-    OracleDecision,
-    QuorumResult,
-    QuorumSummary,
-    VoteSummary,
-};
-use kohnex_threat_vector::models::{
-    NeighborInfo,
-    NeighborsResponse,
-    ThreatEdge,
-    ThreatNode,
-    ThreatVector,
-    VectorPathResponse,
-    VectorPrediction,
-    VectorPredictRequest,
+    CalculationDetails, CombinedRiskRequest, ExplainableAssessment, MarkovState,
+    ProbabilityAnalysisRequest, ProbabilityAnalysisResponse, RiskAssessment, RiskAssessmentRequest,
+    RiskAssessmentResponse, RiskFactorDetail, RiskScoreRecord,
 };
 use kohnex_storage::repository::{
-    CveMappingRow,
-    ThreatIntelIocRow,
-    ThreatIntelMatchRow,
-    CreateIoc,
+    CreateIoc, CveMappingRow, ThreatIntelIocRow, ThreatIntelMatchRow,
 };
-use crate::routes::llm_gateway::{AnalyzeRequest, AnalyzeResponse, CreateRuleRequest, ChatCompletionRequest, ChatCompletionResponse, ChatMessage, BlockedResponse, SecurityScanResult};
-use crate::routes::cve::{CveSearchParams, CreateCveMappingParams, ListParams};
-use crate::routes::search::{SearchParams, SearchResults};
-use crate::routes::auth::{RegisterRequest, LoginRequest, AuthResponse, UserProfile};
-use crate::routes::retention_settings::RetentionConfig;
-use crate::routes::webhooks::CreateWebhookRequest;
-use crate::routes::mitre::{MapRequest, EntityQuery};
+use kohnex_temporal::models::{
+    AttackChain, AttackStage, ForecastPoint, FutureRiskScore, MemoryQuery, MemoryRecord,
+    PredictionResult, RiskFactor, TemporalAnalysisRequest, TemporalAnalysisResponse,
+};
+use kohnex_threat_vector::models::{
+    NeighborInfo, NeighborsResponse, ThreatEdge, ThreatNode, ThreatVector, VectorPathResponse,
+    VectorPredictRequest, VectorPrediction,
+};
 
 #[derive(OpenApi)]
 #[openapi(

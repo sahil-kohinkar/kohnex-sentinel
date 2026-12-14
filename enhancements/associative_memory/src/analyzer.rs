@@ -57,10 +57,7 @@ impl AssociativeMemoryAnalyzer {
         }
     }
 
-    pub async fn query(
-        &self,
-        request: QueryPatternRequest,
-    ) -> Result<AssociationResult, AppError> {
+    pub async fn query(&self, request: QueryPatternRequest) -> Result<AssociationResult, AppError> {
         let event_json = serde_json::json!({ "events": request.event_sequence });
         let matches = self.repo.find_by_sequence(&event_json).await?;
         if let Some(best) = matches.first() {
@@ -83,10 +80,7 @@ impl AssociativeMemoryAnalyzer {
         }
     }
 
-    pub async fn get_stats(
-        &self,
-        pattern_id: Uuid,
-    ) -> Result<AssociationStatsResponse, AppError> {
+    pub async fn get_stats(&self, pattern_id: Uuid) -> Result<AssociationStatsResponse, AppError> {
         let record = self
             .repo
             .get_by_id(pattern_id)
@@ -99,4 +93,3 @@ impl AssociativeMemoryAnalyzer {
         })
     }
 }
-

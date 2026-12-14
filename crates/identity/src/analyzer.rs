@@ -52,13 +52,13 @@ impl IdentityAnalyzer {
         }
     }
 
-    pub async fn analyze(&mut self, request: IdentityAnalysisRequest) -> Result<IdentityAnalysisResponse, AppError> {
+    pub async fn analyze(
+        &mut self,
+        request: IdentityAnalysisRequest,
+    ) -> Result<IdentityAnalysisResponse, AppError> {
         let input = self.to_fingerprint_input(&request);
 
-        let entity = self
-            .entity_repo
-            .find_by_ip(&request.ip_address)
-            .await?;
+        let entity = self.entity_repo.find_by_ip(&request.ip_address).await?;
 
         let (entity_id, is_first_contact) = match entity {
             Some(ref e) => {
@@ -92,41 +92,49 @@ impl IdentityAnalyzer {
             .unwrap()
             .as_secs_f64()];
 
-        let create_dna: CreateThreatDna = self
-            .dna_engine
-            .build_dna(entity_id, &input, &request_patterns, &timing_data);
+        let create_dna: CreateThreatDna =
+            self.dna_engine
+                .build_dna(entity_id, &input, &request_patterns, &timing_data);
 
         let dna = self.dna_repo.create(&create_dna).await?;
 
-        let behavior_vector = self
-            .behavior_engine
-            .build_vector(&input, &request_patterns, &timing_data);
+        let behavior_vector =
+            self.behavior_engine
+                .build_vector(&input, &request_patterns, &timing_data);
 
         let campaign_result = self
             .clustering_engine
             .assign_to_cluster(entity_id, &behavior_vector);
 
-        let identity_score = self.calculate_identity_score(&behavior_vector, entity_id).await;
+        let identity_score = self
+            .calculate_identity_score(&behavior_vector, entity_id)
+            .await;
         let bot_probability = self.calculate_bot_probability(&request, &behavior_vector);
         let novelty_penalty = if is_first_contact { 0.15 } else { 0.0 };
-        let risk_score = ((identity_score * 0.4) + (bot_probability * 0.6) + novelty_penalty).clamp(0.0, 1.0);
+        let risk_score =
+            ((identity_score * 0.4) + (bot_probability * 0.6) + novelty_penalty).clamp(0.0, 1.0);
 
         let (campaign_probability, campaign_id) = match campaign_result {
             (Some(cid), sim) => (sim, Some(cid.to_string())),
             (None, _) => (0.0, None),
         };
 
-        let similar_entities = self.find_similar_entities(entity_id, &behavior_vector).await;
+        let similar_entities = self
+            .find_similar_entities(entity_id, &behavior_vector)
+            .await;
 
         if let Some(ref publisher) = self.publisher {
             let _ = publisher
-                .publish_json(NatsTopics::IDENTITY_ANALYZED, &serde_json::json!({
-                    "entity_id": entity_id.to_string(),
-                    "dna_id": dna.id.to_string(),
-                    "identity_score": identity_score,
-                    "bot_probability": bot_probability,
-                    "risk_score": risk_score,
-                }))
+                .publish_json(
+                    NatsTopics::IDENTITY_ANALYZED,
+                    &serde_json::json!({
+                        "entity_id": entity_id.to_string(),
+                        "dna_id": dna.id.to_string(),
+                        "identity_score": identity_score,
+                        "bot_probability": bot_probability,
+                        "risk_score": risk_score,
+                    }),
+                )
                 .await;
         }
 
@@ -170,10 +178,7 @@ impl IdentityAnalyzer {
         }
 
         let previous_dna = &dnas[0];
-        let prev_behavior: Vec<f64> = previous_dna
-            .timing_signature
-            .clone()
-            .unwrap_or_default();
+        let prev_behavior: Vec<f64> = previous_dna.timing_signature.clone().unwrap_or_default();
 
         if prev_behavior.is_empty() {
             return 0.3;
@@ -183,7 +188,11 @@ impl IdentityAnalyzer {
             .cosine_similarity(behavior_vector, &prev_behavior)
     }
 
-    fn calculate_bot_probability(&self, request: &IdentityAnalysisRequest, behavior_vector: &[f64]) -> f64 {
+    fn calculate_bot_probability(
+        &self,
+        request: &IdentityAnalysisRequest,
+        behavior_vector: &[f64],
+    ) -> f64 {
         let mut probability = 0.0;
 
         if let Some(ref ua) = request.user_agent {

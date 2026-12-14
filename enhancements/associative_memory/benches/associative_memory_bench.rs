@@ -15,11 +15,7 @@ fn bench_query(c: &mut Criterion) {
 
     c.bench_function("associative_memory_query_exact", |b| {
         b.iter(|| {
-            DefaultAssociativeMemoryEngine::compute_association(
-                &query_events,
-                &stored,
-                50,
-            );
+            DefaultAssociativeMemoryEngine::compute_association(&query_events, &stored, 50);
         })
     });
 
@@ -27,11 +23,7 @@ fn bench_query(c: &mut Criterion) {
 
     c.bench_function("associative_memory_query_partial", |b| {
         b.iter(|| {
-            DefaultAssociativeMemoryEngine::compute_association(
-                &partial_query,
-                &stored,
-                1,
-            );
+            DefaultAssociativeMemoryEngine::compute_association(&partial_query, &stored, 1);
         })
     });
 }

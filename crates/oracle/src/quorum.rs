@@ -20,8 +20,10 @@ impl HoneybeeQuorum {
             };
         }
 
-        let mut action_weight: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
-        let mut action_count: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+        let mut action_weight: std::collections::HashMap<String, f64> =
+            std::collections::HashMap::new();
+        let mut action_count: std::collections::HashMap<String, usize> =
+            std::collections::HashMap::new();
 
         for vote in &votes {
             let action_name = vote.action.as_str().to_string();
@@ -65,7 +67,8 @@ impl HoneybeeQuorum {
             return self.resolve(votes);
         }
 
-        let mut action_weight: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
+        let mut action_weight: std::collections::HashMap<String, f64> =
+            std::collections::HashMap::new();
 
         for (vote, weight) in votes.iter().zip(weights.iter()) {
             let action_name = vote.action.as_str().to_string();

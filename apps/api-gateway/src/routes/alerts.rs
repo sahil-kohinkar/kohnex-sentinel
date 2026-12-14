@@ -95,9 +95,7 @@ async fn list_alerts(
         (status = 500, description = "Internal server error"),
     ),
 )]
-async fn recent_alerts(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn recent_alerts(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let app = state.lock().await;
     match app.audit_repo.list_recent(20).await {
         Ok(rows) => Json(json!(rows)).into_response(),

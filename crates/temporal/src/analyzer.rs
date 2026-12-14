@@ -39,24 +39,26 @@ impl TemporalAnalyzer {
         }
     }
 
-    pub async fn analyze(&self, request: TemporalAnalysisRequest) -> Result<TemporalAnalysisResponse, AppError> {
+    pub async fn analyze(
+        &self,
+        request: TemporalAnalysisRequest,
+    ) -> Result<TemporalAnalysisResponse, AppError> {
         let entity = self.entity_repo.find_by_id(request.entity_id).await?;
         let _lookback = request.lookback_hours.unwrap_or(24.0);
         let horizon = request.forecast_horizon_hours.unwrap_or(48.0);
 
-        let history = self.memory.load_entity_history(request.entity_id, 500).await?;
+        let history = self
+            .memory
+            .load_entity_history(request.entity_id, 500)
+            .await?;
         let risk_trajectory = self.memory.get_risk_trajectory(request.entity_id).await?;
 
-        let observed_behaviors: Vec<String> = history
-            .iter()
-            .map(|r| r.event_type.clone())
-            .collect();
+        let observed_behaviors: Vec<String> =
+            history.iter().map(|r| r.event_type.clone()).collect();
 
-        let prediction = self.prediction.predict_next(
-            request.entity_id,
-            &observed_behaviors,
-            &risk_trajectory,
-        );
+        let prediction =
+            self.prediction
+                .predict_next(request.entity_id, &observed_behaviors, &risk_trajectory);
 
         let risk_trajectory_values: Vec<(f64, f64)> = risk_trajectory
             .iter()
@@ -64,17 +66,11 @@ impl TemporalAnalyzer {
             .map(|(i, (_, r))| (i as f64, *r))
             .collect();
 
-        let future_risk = self.future_risk.assess(
-            entity.risk_score,
-            &risk_trajectory_values,
-            horizon * 3600.0,
-        );
+        let future_risk =
+            self.future_risk
+                .assess(entity.risk_score, &risk_trajectory_values, horizon * 3600.0);
 
-        let forecast = self.forecasting.forecast(
-            &risk_trajectory,
-            horizon,
-            60.0,
-        );
+        let forecast = self.forecasting.forecast(&risk_trajectory, horizon, 60.0);
 
         let temporal_score = (prediction.probability * 0.35
             + future_risk.risk_score * 0.35
@@ -83,13 +79,16 @@ impl TemporalAnalyzer {
 
         if let Some(ref publisher) = self.publisher {
             let _ = publisher
-                .publish_json(NatsTopics::RISK_UPDATED, &serde_json::json!({
-                    "entity_id": request.entity_id.to_string(),
-                    "temporal_score": temporal_score,
-                    "predicted_next_attack": prediction.next_attack,
-                    "prediction_probability": prediction.probability,
-                    "future_risk": future_risk.risk_score,
-                }))
+                .publish_json(
+                    NatsTopics::RISK_UPDATED,
+                    &serde_json::json!({
+                        "entity_id": request.entity_id.to_string(),
+                        "temporal_score": temporal_score,
+                        "predicted_next_attack": prediction.next_attack,
+                        "prediction_probability": prediction.probability,
+                        "future_risk": future_risk.risk_score,
+                    }),
+                )
                 .await;
         }
 

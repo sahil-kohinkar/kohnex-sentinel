@@ -64,10 +64,7 @@ impl HabituationAnalyzer {
         })
     }
 
-    pub async fn get_stats(
-        &self,
-        pattern_hash: &str,
-    ) -> Result<PatternStatsResponse, AppError> {
+    pub async fn get_stats(&self, pattern_hash: &str) -> Result<PatternStatsResponse, AppError> {
         let pattern = self
             .repo
             .get_pattern(pattern_hash)
@@ -80,4 +77,3 @@ impl HabituationAnalyzer {
         })
     }
 }
-

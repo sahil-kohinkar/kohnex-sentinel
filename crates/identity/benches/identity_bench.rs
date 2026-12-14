@@ -1,5 +1,5 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use kohnex_identity::{FingerprintEngine, SimilarityEngine, BehaviorSpaceEngine};
+use kohnex_identity::{BehaviorSpaceEngine, FingerprintEngine, SimilarityEngine};
 use kohnex_models::fingerprint::FingerprintInput;
 use std::collections::HashMap;
 
@@ -30,7 +30,9 @@ fn bench_similarity(c: &mut Criterion) {
     let v2 = vec![0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
 
     let mut group = c.benchmark_group("similarity");
-    group.bench_function("cosine_8d", |b| b.iter(|| engine.cosine_similarity(&v1, &v2)));
+    group.bench_function("cosine_8d", |b| {
+        b.iter(|| engine.cosine_similarity(&v1, &v2))
+    });
     group.bench_function("overall", |b| {
         b.iter(|| engine.overall_similarity(&v1, &v2, &HashMap::new(), &HashMap::new()))
     });
@@ -62,5 +64,10 @@ fn bench_behavior_vector(c: &mut Criterion) {
     });
 }
 
-criterion_group!(benches, bench_fingerprint, bench_similarity, bench_behavior_vector);
+criterion_group!(
+    benches,
+    bench_fingerprint,
+    bench_similarity,
+    bench_behavior_vector
+);
 criterion_main!(benches);

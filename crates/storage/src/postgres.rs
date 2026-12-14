@@ -27,7 +27,10 @@ pub async fn create_pool(database_url: &str, max_connections: u32) -> Result<PgP
         .await
 }
 
-pub async fn run_migrations(pool: &PgPool, migrations_path: &str) -> Result<(), sqlx::migrate::MigrateError> {
+pub async fn run_migrations(
+    pool: &PgPool,
+    migrations_path: &str,
+) -> Result<(), sqlx::migrate::MigrateError> {
     let path = Path::new(migrations_path);
     if path.exists() {
         sqlx::migrate::Migrator::new(path).await?.run(pool).await

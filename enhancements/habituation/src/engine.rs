@@ -28,7 +28,11 @@ impl DefaultHabituationEngine {
         let risk_factor = 1.0 - risk_score;
         let suppression_score = occurrence_factor * risk_factor;
         let count_confidence = (occurrence_count as f64 / 1000.0).min(1.0);
-        let risk_confidence = if risk_score < 0.3 { 1.0 } else { 1.0 - risk_score };
+        let risk_confidence = if risk_score < 0.3 {
+            1.0
+        } else {
+            1.0 - risk_score
+        };
         let confidence = (count_confidence * 0.6 + risk_confidence * 0.4).min(1.0);
         (suppression_score, confidence)
     }
@@ -62,7 +66,10 @@ mod tests {
             event_count: 1000,
         };
         let result = engine.evaluate_noise(input).await.unwrap();
-        assert!(result.noise_score > 0.7, "noise_score should be high for repeated safe events");
+        assert!(
+            result.noise_score > 0.7,
+            "noise_score should be high for repeated safe events"
+        );
         assert!(result.suppress, "suppression should be recommended");
         assert!(result.confidence > 0.5, "confidence should be meaningful");
     }
@@ -76,8 +83,14 @@ mod tests {
             event_count: 1000,
         };
         let result = engine.evaluate_noise(input).await.unwrap();
-        assert!(result.noise_score < 0.3, "noise_score should be low for high risk events");
-        assert!(!result.suppress, "high risk events should not be suppressed");
+        assert!(
+            result.noise_score < 0.3,
+            "noise_score should be low for high risk events"
+        );
+        assert!(
+            !result.suppress,
+            "high risk events should not be suppressed"
+        );
     }
 
     #[tokio::test]
@@ -89,7 +102,10 @@ mod tests {
             event_count: 5,
         };
         let result = engine.evaluate_noise(input).await.unwrap();
-        assert!(!result.suppress, "new high risk events should not be suppressed");
+        assert!(
+            !result.suppress,
+            "new high risk events should not be suppressed"
+        );
     }
 
     #[tokio::test]
@@ -101,7 +117,10 @@ mod tests {
             event_count: 10_000,
         };
         let result = engine.evaluate_noise(input).await.unwrap();
-        assert!(result.noise_score > 0.9, "massive safe events should have high noise score");
+        assert!(
+            result.noise_score > 0.9,
+            "massive safe events should have high noise score"
+        );
         assert!(result.suppress, "should suppress massive safe events");
     }
 }

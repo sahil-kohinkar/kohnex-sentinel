@@ -58,15 +58,23 @@ async fn join_waitlist(
     let email = body.email.trim().to_lowercase();
 
     if !is_valid_email(&email) {
-        return (StatusCode::BAD_REQUEST, Json(serde_json::json!({
-            "error": "invalid email address"
-        }))).into_response();
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "error": "invalid email address"
+            })),
+        )
+            .into_response();
     }
 
     if body.interests.as_ref().map_or(false, |i| i.len() > 10) {
-        return (StatusCode::BAD_REQUEST, Json(serde_json::json!({
-            "error": "too many interests selected"
-        }))).into_response();
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "error": "too many interests selected"
+            })),
+        )
+            .into_response();
     }
 
     let repo = {
@@ -76,24 +84,39 @@ async fn join_waitlist(
 
     let interests = body.interests.unwrap_or_default();
 
-    match repo.create(&email, body.company.as_deref(), body.role.as_deref(), &interests, "website").await {
-        Ok(Some(id)) => {
-            (StatusCode::CREATED, Json(serde_json::json!({
+    match repo
+        .create(
+            &email,
+            body.company.as_deref(),
+            body.role.as_deref(),
+            &interests,
+            "website",
+        )
+        .await
+    {
+        Ok(Some(id)) => (
+            StatusCode::CREATED,
+            Json(serde_json::json!({
                 "id": id.to_string(),
                 "email": email,
                 "message": "Successfully joined the waitlist"
-            }))).into_response()
-        }
-        Ok(None) => {
-            (StatusCode::CONFLICT, Json(serde_json::json!({
+            })),
+        )
+            .into_response(),
+        Ok(None) => (
+            StatusCode::CONFLICT,
+            Json(serde_json::json!({
                 "error": "email already registered"
-            }))).into_response()
-        }
-        Err(_) => {
-            (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            })),
+        )
+            .into_response(),
+        Err(_) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({
                 "error": "unable to process request"
-            }))).into_response()
-        }
+            })),
+        )
+            .into_response(),
     }
 }
 
@@ -105,24 +128,26 @@ async fn join_waitlist(
         (status = 200, description = "Waitlist count"),
     ),
 )]
-async fn get_waitlist_count(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn get_waitlist_count(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let repo = {
         let app = state.lock().await;
         app.waitlist_repo.clone()
     };
 
     match repo.count().await {
-        Ok(count) => {
-            (StatusCode::OK, Json(serde_json::json!({
+        Ok(count) => (
+            StatusCode::OK,
+            Json(serde_json::json!({
                 "count": count
-            }))).into_response()
-        }
-        Err(_) => {
-            (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            })),
+        )
+            .into_response(),
+        Err(_) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({
                 "error": "unable to process request"
-            }))).into_response()
-        }
+            })),
+        )
+            .into_response(),
     }
 }

@@ -47,9 +47,7 @@ pub async fn audit_middleware(
                 entity_id: None,
                 action: &action,
                 resource: &path,
-                details: Some(
-                    serde_json::json!({"status": status.as_u16(), "method": method}),
-                ),
+                details: Some(serde_json::json!({"status": status.as_u16(), "method": method})),
                 ip_address: ip.as_deref(),
                 user_agent: user_agent.as_deref(),
                 actor_type: "api",

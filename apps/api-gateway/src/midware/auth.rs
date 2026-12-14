@@ -97,10 +97,10 @@ pub async fn auth_middleware(
             &Validation::default(),
         ) {
             Ok(data) => {
-                    let ctx = UserContext {
-                        user_id: Uuid::parse_str(&data.claims.sub).unwrap_or_default(),
-                        role: data.claims.role,
-                    };
+                let ctx = UserContext {
+                    user_id: Uuid::parse_str(&data.claims.sub).unwrap_or_default(),
+                    role: data.claims.role,
+                };
                 req.extensions_mut().insert(ctx);
                 return next.run(req).await;
             }

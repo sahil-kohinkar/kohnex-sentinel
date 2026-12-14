@@ -19,8 +19,7 @@ fn csv_escape(s: &str) -> String {
 }
 
 pub fn routes() -> Router<Arc<Mutex<AppState>>> {
-    Router::new()
-        .route("/export/{resource}", get(export_csv))
+    Router::new().route("/export/{resource}", get(export_csv))
 }
 
 #[utoipa::path(
@@ -41,17 +40,27 @@ async fn export_csv(
 ) -> axum::response::Response {
     let (entity_repo, ioc_repo, campaign_repo, audit_repo) = {
         let app = state.lock().await;
-        (app.entity_repo.clone(), app.ioc_repo.clone(), app.campaign_repo.clone(), app.audit_repo.clone())
+        (
+            app.entity_repo.clone(),
+            app.ioc_repo.clone(),
+            app.campaign_repo.clone(),
+            app.audit_repo.clone(),
+        )
     };
 
     let (csv, filename) = match resource.as_str() {
         "entities" => {
             let entities = entity_repo.list(10000, 0).await.unwrap_or_default();
-            let mut csv = String::from("id,ip_address,risk_score,first_seen,last_seen,user_agent\n");
+            let mut csv =
+                String::from("id,ip_address,risk_score,first_seen,last_seen,user_agent\n");
             for e in &entities {
                 csv.push_str(&format!(
                     "{},{},{},{},{},{}\n",
-                    e.id, e.ip_address, e.risk_score, e.first_seen, e.last_seen,
+                    e.id,
+                    e.ip_address,
+                    e.risk_score,
+                    e.first_seen,
+                    e.last_seen,
                     csv_escape(e.user_agent.as_deref().unwrap_or(""))
                 ));
             }
@@ -63,7 +72,12 @@ async fn export_csv(
             for i in &iocs {
                 csv.push_str(&format!(
                     "{},{},{},{},{},{},{}\n",
-                    i.id, i.indicator_type, i.indicator_value, i.confidence, i.severity, i.source,
+                    i.id,
+                    i.indicator_type,
+                    i.indicator_value,
+                    i.confidence,
+                    i.severity,
+                    i.source,
                     csv_escape(i.description.as_deref().unwrap_or(""))
                 ));
             }
@@ -71,13 +85,18 @@ async fn export_csv(
         }
         "campaigns" => {
             let campaigns = campaign_repo.find_active().await.unwrap_or_default();
-            let mut csv = String::from("id,name,type,risk_score,entity_count,first_detected,last_detected\n");
+            let mut csv =
+                String::from("id,name,type,risk_score,entity_count,first_detected,last_detected\n");
             for c in &campaigns {
                 csv.push_str(&format!(
                     "{},{},{},{},{},{},{}\n",
-                    c.id, csv_escape(c.name.as_deref().unwrap_or("")),
+                    c.id,
+                    csv_escape(c.name.as_deref().unwrap_or("")),
                     csv_escape(c.campaign_type.as_deref().unwrap_or("")),
-                    c.risk_score, c.entity_count, c.first_detected, c.last_detected
+                    c.risk_score,
+                    c.entity_count,
+                    c.first_detected,
+                    c.last_detected
                 ));
             }
             (csv, "campaigns.csv")
@@ -88,15 +107,22 @@ async fn export_csv(
             for log in &logs {
                 csv.push_str(&format!(
                     "{},{},{},{},{},{}\n",
-                    log.id, log.entity_id.map(|u| u.to_string()).unwrap_or_default(),
-                    csv_escape(&log.action), csv_escape(&log.resource),
-                    csv_escape(log.ip_address.as_deref().unwrap_or("")), log.created_at
+                    log.id,
+                    log.entity_id.map(|u| u.to_string()).unwrap_or_default(),
+                    csv_escape(&log.action),
+                    csv_escape(&log.resource),
+                    csv_escape(log.ip_address.as_deref().unwrap_or("")),
+                    log.created_at
                 ));
             }
             (csv, "audit-logs.csv")
         }
         _ => {
-            return (StatusCode::NOT_FOUND, Json(serde_json::json!({"error": "unknown resource type"}))).into_response();
+            return (
+                StatusCode::NOT_FOUND,
+                Json(serde_json::json!({"error": "unknown resource type"})),
+            )
+                .into_response();
         }
     };
 

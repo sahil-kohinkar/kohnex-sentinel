@@ -11,7 +11,11 @@ use kohnex_oracle::OracleAnalyzer;
 use kohnex_probability::ProbabilisticAnalyzer;
 use kohnex_prompt_inspector::PromptInspector;
 use kohnex_storage::redis::RedisClient;
-use kohnex_storage::repository::{AuditLogRepository, CampaignRepository, CveRepository, EntityRepository, IocRepository, LlmPromptRepository, LlmRuleRepository, MitreRepository, SessionRepository, UserRepository, WaitlistRepository, WebhookRepository};
+use kohnex_storage::repository::{
+    AuditLogRepository, CampaignRepository, CveRepository, EntityRepository, IocRepository,
+    LlmPromptRepository, LlmRuleRepository, MitreRepository, SessionRepository, UserRepository,
+    WaitlistRepository, WebhookRepository,
+};
 use kohnex_temporal::TemporalAnalyzer;
 use kohnex_threat_vector::ThreatVectorAnalyzer;
 use tokio::sync::Semaphore;
@@ -62,7 +66,8 @@ pub struct AppState {
 impl AppState {
     pub fn check_prompt_cache(&mut self, hash: &str) -> bool {
         let now = Instant::now();
-        self.prompt_cache.retain(|_, v| now.duration_since(*v) < PROMPT_CACHE_TTL);
+        self.prompt_cache
+            .retain(|_, v| now.duration_since(*v) < PROMPT_CACHE_TTL);
         if self.prompt_cache.contains_key(hash) {
             return true;
         }

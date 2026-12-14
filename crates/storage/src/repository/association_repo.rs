@@ -94,10 +94,7 @@ impl AssociationRepository {
         Ok(rows)
     }
 
-    pub async fn get_by_id(
-        &self,
-        pattern_id: Uuid,
-    ) -> Result<Option<AssociationRow>, AppError> {
+    pub async fn get_by_id(&self, pattern_id: Uuid) -> Result<Option<AssociationRow>, AppError> {
         let row = sqlx::query_as::<_, AssociationRow>(
             r#"
             SELECT pattern_id, attack_type, frequency, confidence,

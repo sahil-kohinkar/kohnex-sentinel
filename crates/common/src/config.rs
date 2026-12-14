@@ -37,8 +37,7 @@ impl AppConfig {
                 .expect("SERVER_PORT must be a valid port number"),
             database_url: env::var("DATABASE_URL")
                 .unwrap_or_else(|_| "postgres://kohnex:kohnex@localhost:5432/kohnex".into()),
-            redis_url: env::var("REDIS_URL")
-                .unwrap_or_else(|_| "redis://localhost:6379".into()),
+            redis_url: env::var("REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379".into()),
             nats_url: env::var("NATS_URL").unwrap_or_else(|_| "nats://localhost:4222".into()),
             max_request_size: env::var("MAX_REQUEST_SIZE")
                 .unwrap_or_else(|_| "262144".into())
@@ -103,7 +102,9 @@ impl AppConfig {
         if self.server_port == 0 {
             errors.push("SERVER_PORT must be > 0".into());
         }
-        if !self.database_url.starts_with("postgres://") && !self.database_url.starts_with("postgresql://") {
+        if !self.database_url.starts_with("postgres://")
+            && !self.database_url.starts_with("postgresql://")
+        {
             errors.push("DATABASE_URL must start with postgres:// or postgresql://".into());
         }
         if !self.redis_url.starts_with("redis://") && !self.redis_url.starts_with("rediss://") {
@@ -118,10 +119,17 @@ impl AppConfig {
         if self.rate_limit_per_minute == 0 {
             errors.push("RATE_LIMIT_PER_MINUTE must be > 0".into());
         }
-        if self.jwt_secret.contains("change-me") || self.jwt_secret.contains("change-in-production") || self.jwt_secret.contains("dev-secret") {
+        if self.jwt_secret.contains("change-me")
+            || self.jwt_secret.contains("change-in-production")
+            || self.jwt_secret.contains("dev-secret")
+        {
             errors.push("JWT_SECRET must be changed from the default value".into());
         }
 
-        if errors.is_empty() { Ok(()) } else { Err(errors) }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(errors)
+        }
     }
 }

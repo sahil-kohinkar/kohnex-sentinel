@@ -45,18 +45,29 @@ impl GraphAnalyzer {
         }
     }
 
-    pub async fn analyze(&self, request: GraphBuildRequest) -> Result<GraphAnalysisResponse, AppError> {
+    pub async fn analyze(
+        &self,
+        request: GraphBuildRequest,
+    ) -> Result<GraphAnalysisResponse, AppError> {
         let mut graph = EntityGraph::new();
 
         if let Some(entity_id) = request.entity_id {
             let entity = self.entity_repo.find_by_id(entity_id).await?;
-            let node_id = self.graphify.build_from_ip(&mut graph, &entity.ip_address, entity.risk_score);
+            let node_id =
+                self.graphify
+                    .build_from_ip(&mut graph, &entity.ip_address, entity.risk_score);
 
             let dnas = self.dna_repo.find_by_entity(entity_id).await?;
             for dna in &dnas {
-                let session_name = format!("dna-{}", &dna.fingerprint_hash[..8.min(dna.fingerprint_hash.len())]);
-                let session_id = self.graphify.build_from_session(&mut graph, &session_name, dna.risk_score);
-                self.graphify.connect(&mut graph, node_id, session_id, "has_session", 0.7);
+                let session_name = format!(
+                    "dna-{}",
+                    &dna.fingerprint_hash[..8.min(dna.fingerprint_hash.len())]
+                );
+                let session_id =
+                    self.graphify
+                        .build_from_session(&mut graph, &session_name, dna.risk_score);
+                self.graphify
+                    .connect(&mut graph, node_id, session_id, "has_session", 0.7);
             }
         }
 
@@ -92,12 +103,15 @@ impl GraphAnalyzer {
 
         if let Some(ref publisher) = self.publisher {
             let _ = publisher
-                .publish_json(NatsTopics::CAMPAIGN_DETECTED, &serde_json::json!({
-                    "graph_score": graph_score,
-                    "campaign_score": campaign_score,
-                    "node_count": graph.node_count(),
-                    "edge_count": graph.edge_count(),
-                }))
+                .publish_json(
+                    NatsTopics::CAMPAIGN_DETECTED,
+                    &serde_json::json!({
+                        "graph_score": graph_score,
+                        "campaign_score": campaign_score,
+                        "node_count": graph.node_count(),
+                        "edge_count": graph.edge_count(),
+                    }),
+                )
                 .await;
         }
 
@@ -112,7 +126,12 @@ impl GraphAnalyzer {
         })
     }
 
-    pub fn find_attack_path(&self, graph: &EntityGraph, from: Uuid, to: Uuid) -> Result<crate::models::AttackPath, AppError> {
+    pub fn find_attack_path(
+        &self,
+        graph: &EntityGraph,
+        from: Uuid,
+        to: Uuid,
+    ) -> Result<crate::models::AttackPath, AppError> {
         self.dijkstra
             .shortest_path(graph, from, to)
             .ok_or_else(|| AppError::NotFound("No path found between nodes".into()))
@@ -128,7 +147,11 @@ impl GraphAnalyzer {
         result
     }
 
-    pub fn compute_centrality(&self, graph: &EntityGraph, pagerank: &std::collections::HashMap<Uuid, f64>) -> Vec<CentralityScore> {
+    pub fn compute_centrality(
+        &self,
+        graph: &EntityGraph,
+        pagerank: &std::collections::HashMap<Uuid, f64>,
+    ) -> Vec<CentralityScore> {
         self.centrality.compute_all(graph, pagerank)
     }
 }

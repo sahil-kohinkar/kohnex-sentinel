@@ -82,12 +82,12 @@ mod tests {
         let stored = serde_json::json!({
             "events": ["new_device", "api_enumeration", "credential_attempt"]
         });
-        let (strength, confidence) = DefaultAssociativeMemoryEngine::compute_association(
-            &query.events,
-            &stored,
-            50,
+        let (strength, confidence) =
+            DefaultAssociativeMemoryEngine::compute_association(&query.events, &stored, 50);
+        assert!(
+            strength > 0.3,
+            "partial match should produce non-zero strength"
         );
-        assert!(strength > 0.3, "partial match should produce non-zero strength");
         assert!(confidence > 0.0, "confidence should be > 0");
     }
 
@@ -100,11 +100,8 @@ mod tests {
         let stored = serde_json::json!({
             "events": ["new_device", "api_enumeration"]
         });
-        let (strength, confidence) = DefaultAssociativeMemoryEngine::compute_association(
-            &query.events,
-            &stored,
-            1,
-        );
+        let (strength, confidence) =
+            DefaultAssociativeMemoryEngine::compute_association(&query.events, &stored, 1);
         assert!(strength < 0.3, "no match should have low strength");
         assert!(confidence < 0.5, "no match should have low confidence");
     }
@@ -114,11 +111,8 @@ mod tests {
         let _engine = DefaultAssociativeMemoryEngine::new();
         let query = EventSequence { events: vec![] };
         let stored = serde_json::json!({ "events": ["a", "b"] });
-        let (strength, confidence) = DefaultAssociativeMemoryEngine::compute_association(
-            &query.events,
-            &stored,
-            100,
-        );
+        let (strength, confidence) =
+            DefaultAssociativeMemoryEngine::compute_association(&query.events, &stored, 100);
         assert!(strength < 0.5, "empty query should have strength < 0.5");
         assert!(confidence < 0.6, "empty query should have confidence < 0.6");
     }
@@ -127,17 +121,21 @@ mod tests {
     async fn test_exact_match() {
         let _engine = DefaultAssociativeMemoryEngine::new();
         let query = EventSequence {
-            events: vec!["new_device".into(), "api_enumeration".into(), "rate_spike".into()],
+            events: vec![
+                "new_device".into(),
+                "api_enumeration".into(),
+                "rate_spike".into(),
+            ],
         };
         let stored = serde_json::json!({
             "events": ["new_device", "api_enumeration", "rate_spike"]
         });
-        let (strength, confidence) = DefaultAssociativeMemoryEngine::compute_association(
-            &query.events,
-            &stored,
-            100,
+        let (strength, confidence) =
+            DefaultAssociativeMemoryEngine::compute_association(&query.events, &stored, 100);
+        assert!(
+            strength > 0.8,
+            "exact match with high frequency should have high strength"
         );
-        assert!(strength > 0.8, "exact match with high frequency should have high strength");
         assert!(confidence > 0.7, "exact match should have high confidence");
     }
 }

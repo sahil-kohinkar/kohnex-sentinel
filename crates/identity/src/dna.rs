@@ -3,8 +3,8 @@ use kohnex_models::fingerprint::FingerprintInput;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::fingerprint::FingerprintEngine;
 use crate::behavior_space::BehaviorSpaceEngine;
+use crate::fingerprint::FingerprintEngine;
 
 #[derive(Clone)]
 pub struct ThreatDnaEngine {
@@ -13,7 +13,10 @@ pub struct ThreatDnaEngine {
 }
 
 impl ThreatDnaEngine {
-    pub fn new(fingerprint_engine: FingerprintEngine, behavior_engine: BehaviorSpaceEngine) -> Self {
+    pub fn new(
+        fingerprint_engine: FingerprintEngine,
+        behavior_engine: BehaviorSpaceEngine,
+    ) -> Self {
         Self {
             fingerprint_engine,
             behavior_engine,
@@ -30,7 +33,9 @@ impl ThreatDnaEngine {
         let fingerprint = self.fingerprint_engine.generate(input);
         let fp_hash = self.fingerprint_engine.hash_fingerprint(&fingerprint);
 
-        let behavior_vector = self.behavior_engine.build_vector(input, request_patterns, timing_data);
+        let behavior_vector =
+            self.behavior_engine
+                .build_vector(input, request_patterns, timing_data);
         let behavior_hash = self.hash_behavior(&behavior_vector);
 
         let request_pattern_hash = if request_patterns.is_empty() {

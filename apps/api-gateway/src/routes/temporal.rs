@@ -35,9 +35,11 @@ async fn analyze_temporal(
 ) -> impl IntoResponse {
     let app = state.lock().await;
     match app.temporal_analyzer.analyze(request).await {
-        Ok(response) => {
-            (axum::http::StatusCode::OK, Json(serde_json::json!(response))).into_response()
-        }
+        Ok(response) => (
+            axum::http::StatusCode::OK,
+            Json(serde_json::json!(response)),
+        )
+            .into_response(),
         Err(e) => {
             let status = match &e {
                 kohnex_common::AppError::NotFound(_) => axum::http::StatusCode::NOT_FOUND,
@@ -57,9 +59,7 @@ async fn analyze_temporal(
         (status = 200, description = "Current predictions (stub)"),
     ),
 )]
-async fn get_predictions(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn get_predictions(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let _app = state.lock().await;
     Json(serde_json::json!({"predictions": [], "message": "Endpoint available"}))
 }

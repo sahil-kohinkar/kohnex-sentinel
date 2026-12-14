@@ -1,5 +1,5 @@
-use std::time::Duration;
 use kohnex_storage::postgres::PgPool;
+use std::time::Duration;
 
 pub async fn run(pool: PgPool) {
     tokio::spawn(async move {
@@ -20,23 +20,21 @@ pub async fn run(pool: PgPool) {
                 .parse()
                 .unwrap_or(180);
 
-            let deleted_audit = sqlx::query(
-                "DELETE FROM audit_logs WHERE created_at < NOW() - $1::interval"
-            )
-                .bind(format!("{} days", retain_audit_days))
-                .execute(&pool)
-                .await
-                .unwrap_or_default()
-                .rows_affected();
+            let deleted_audit =
+                sqlx::query("DELETE FROM audit_logs WHERE created_at < NOW() - $1::interval")
+                    .bind(format!("{} days", retain_audit_days))
+                    .execute(&pool)
+                    .await
+                    .unwrap_or_default()
+                    .rows_affected();
 
-            let deleted_risk = sqlx::query(
-                "DELETE FROM risk_history WHERE recorded_at < NOW() - $1::interval"
-            )
-                .bind(format!("{} days", retain_risk_days))
-                .execute(&pool)
-                .await
-                .unwrap_or_default()
-                .rows_affected();
+            let deleted_risk =
+                sqlx::query("DELETE FROM risk_history WHERE recorded_at < NOW() - $1::interval")
+                    .bind(format!("{} days", retain_risk_days))
+                    .execute(&pool)
+                    .await
+                    .unwrap_or_default()
+                    .rows_affected();
 
             let deactivated_iocs = sqlx::query(
                 "UPDATE threat_intel_iocs SET active = FALSE WHERE expires_at IS NOT NULL AND expires_at < NOW() - $1::interval"

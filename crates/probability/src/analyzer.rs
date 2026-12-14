@@ -1,7 +1,9 @@
 use kohnex_common::AppError;
 use kohnex_messaging::{NatsPublisher, NatsTopics};
 use kohnex_models::ThreatDna;
-use kohnex_storage::repository::{EntityRepository, RiskHistoryRecord, TemporalRepository, ThreatDnaRepository};
+use kohnex_storage::repository::{
+    EntityRepository, RiskHistoryRecord, TemporalRepository, ThreatDnaRepository,
+};
 
 use crate::bayes::BayesianEngine;
 use crate::confidence::ConfidenceScorer;
@@ -56,7 +58,10 @@ impl ProbabilisticAnalyzer {
         self
     }
 
-    pub async fn analyze(&self, request: ProbabilityAnalysisRequest) -> Result<ProbabilityAnalysisResponse, AppError> {
+    pub async fn analyze(
+        &self,
+        request: ProbabilityAnalysisRequest,
+    ) -> Result<ProbabilityAnalysisResponse, AppError> {
         let entity = self.entity_repo.find_by_id(request.entity_id).await?;
 
         let dnas = self.dna_repo.find_by_entity(request.entity_id).await?;
@@ -72,9 +77,12 @@ impl ProbabilisticAnalyzer {
 
         let evidence_count = dnas.len() + histories.len();
 
-        let (assessment, factors) =
-            self.risk
-                .calculate_with_details(identity_score, graph_score, memory_score, prediction_score);
+        let (assessment, factors) = self.risk.calculate_with_details(
+            identity_score,
+            graph_score,
+            memory_score,
+            prediction_score,
+        );
 
         let explainable = self.explain.assess(
             identity_score,
@@ -106,7 +114,10 @@ impl ProbabilisticAnalyzer {
         })
     }
 
-    pub async fn calculate_risk(&self, request: RiskAssessmentRequest) -> Result<RiskAssessmentResponse, AppError> {
+    pub async fn calculate_risk(
+        &self,
+        request: RiskAssessmentRequest,
+    ) -> Result<RiskAssessmentResponse, AppError> {
         let entity = self.entity_repo.find_by_id(request.entity_id).await?;
         let histories = self
             .temporal_repo
@@ -114,10 +125,10 @@ impl ProbabilisticAnalyzer {
             .await?;
         let dnas = self.dna_repo.find_by_entity(request.entity_id).await?;
 
-        let identity_score = request
-            .identity_score
-            .unwrap_or(entity.risk_score);
-        let graph_score = request.graph_score.unwrap_or_else(|| self.estimate_graph_score(&dnas));
+        let identity_score = request.identity_score.unwrap_or(entity.risk_score);
+        let graph_score = request
+            .graph_score
+            .unwrap_or_else(|| self.estimate_graph_score(&dnas));
         let memory_score = request
             .memory_score
             .unwrap_or_else(|| self.estimate_memory_score(&histories));
@@ -126,13 +137,19 @@ impl ProbabilisticAnalyzer {
             .unwrap_or_else(|| self.estimate_prediction_score(&histories));
 
         let evidence_count = dnas.len() + histories.len();
-        let agreement = self
-            .inference
-            .agreement_score(&[identity_score, graph_score, memory_score, prediction_score]);
+        let agreement = self.inference.agreement_score(&[
+            identity_score,
+            graph_score,
+            memory_score,
+            prediction_score,
+        ]);
 
-        let (assessment, _factors) =
-            self.risk
-                .calculate_with_details(identity_score, graph_score, memory_score, prediction_score);
+        let (assessment, _factors) = self.risk.calculate_with_details(
+            identity_score,
+            graph_score,
+            memory_score,
+            prediction_score,
+        );
 
         let prior_risk = entity.risk_score;
 
@@ -194,11 +211,7 @@ impl ProbabilisticAnalyzer {
         if histories.is_empty() {
             return 0.0;
         }
-        let recent: f64 = histories
-            .iter()
-            .take(10)
-            .map(|h| h.risk_score)
-            .sum::<f64>()
+        let recent: f64 = histories.iter().take(10).map(|h| h.risk_score).sum::<f64>()
             / histories.len().min(10) as f64;
         let peak = histories
             .iter()
@@ -216,9 +229,8 @@ impl ProbabilisticAnalyzer {
         } else {
             0.0
         };
-        let avg_risk: f64 = histories.iter().map(|h| h.risk_score).sum::<f64>() / histories.len() as f64;
+        let avg_risk: f64 =
+            histories.iter().map(|h| h.risk_score).sum::<f64>() / histories.len() as f64;
         (avg_risk * 0.7 + (0.5 + trend) * 0.3).clamp(0.0, 1.0)
     }
 }
-
-

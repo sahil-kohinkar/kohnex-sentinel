@@ -85,7 +85,12 @@ impl GraphifyEngine {
         id
     }
 
-    pub fn build_campaign_node(&self, graph: &mut EntityGraph, campaign_id: &str, risk: f64) -> Uuid {
+    pub fn build_campaign_node(
+        &self,
+        graph: &mut EntityGraph,
+        campaign_id: &str,
+        risk: f64,
+    ) -> Uuid {
         let id = Uuid::new_v4();
         let node = GraphNode {
             id,
@@ -102,7 +107,14 @@ impl GraphifyEngine {
         id
     }
 
-    pub fn connect(&self, graph: &mut EntityGraph, from: Uuid, to: Uuid, relationship: &str, weight: f64) {
+    pub fn connect(
+        &self,
+        graph: &mut EntityGraph,
+        from: Uuid,
+        to: Uuid,
+        relationship: &str,
+        weight: f64,
+    ) {
         self.add_entity_relationship(graph, from, to, relationship, weight);
     }
 
@@ -111,7 +123,8 @@ impl GraphifyEngine {
             return 0.0;
         }
 
-        let avg_risk: f64 = graph.nodes.iter().map(|n| n.risk_score).sum::<f64>() / graph.node_count() as f64;
+        let avg_risk: f64 =
+            graph.nodes.iter().map(|n| n.risk_score).sum::<f64>() / graph.node_count() as f64;
         let density = if graph.node_count() > 1 {
             let max_edges = graph.node_count() * (graph.node_count() - 1);
             graph.edge_count() as f64 / max_edges as f64

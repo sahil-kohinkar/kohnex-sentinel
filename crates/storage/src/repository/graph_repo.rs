@@ -63,7 +63,11 @@ impl GraphRepository {
         Ok(records)
     }
 
-    pub async fn find_high_risk(&self, min_score: f64, limit: i64) -> Result<Vec<GraphRecord>, AppError> {
+    pub async fn find_high_risk(
+        &self,
+        min_score: f64,
+        limit: i64,
+    ) -> Result<Vec<GraphRecord>, AppError> {
         let records = sqlx::query_as::<_, GraphRecord>(
             r#"
             SELECT id, entity_id, graph_score, node_count, edge_count,

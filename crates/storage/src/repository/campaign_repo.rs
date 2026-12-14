@@ -24,7 +24,12 @@ impl CampaignRepository {
         )
         .bind(&input.name)
         .bind(&input.campaign_type)
-        .bind(input.signature.as_ref().unwrap_or(&serde_json::Value::Object(Default::default())))
+        .bind(
+            input
+                .signature
+                .as_ref()
+                .unwrap_or(&serde_json::Value::Object(Default::default())),
+        )
         .fetch_one(&self.pool)
         .await?;
         Ok(campaign)
@@ -58,7 +63,10 @@ impl CampaignRepository {
         Ok(campaigns)
     }
 
-    pub async fn find_by_signature(&self, signature: &serde_json::Value) -> Result<Vec<Campaign>, AppError> {
+    pub async fn find_by_signature(
+        &self,
+        signature: &serde_json::Value,
+    ) -> Result<Vec<Campaign>, AppError> {
         let campaigns = sqlx::query_as::<_, Campaign>(
             r#"
             SELECT id, name, campaign_type, risk_score, entity_count,
@@ -72,7 +80,12 @@ impl CampaignRepository {
         Ok(campaigns)
     }
 
-    pub async fn search(&self, q: &str, limit: i64, offset: i64) -> Result<Vec<Campaign>, AppError> {
+    pub async fn search(
+        &self,
+        q: &str,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<Campaign>, AppError> {
         let pattern = format!("%{}%", q.replace('%', "\\%").replace('_', "\\_"));
         let campaigns = sqlx::query_as::<_, Campaign>(
             r#"

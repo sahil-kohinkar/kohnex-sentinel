@@ -37,7 +37,10 @@ impl OracleAnalyzer {
         }
     }
 
-    pub async fn generate_decision(&self, request: DecisionRequest) -> Result<DecisionResponse, AppError> {
+    pub async fn generate_decision(
+        &self,
+        request: DecisionRequest,
+    ) -> Result<DecisionResponse, AppError> {
         let entity = self.entity_repo.find_by_id(request.entity_id).await?;
         let histories = self
             .temporal_repo
@@ -45,9 +48,7 @@ impl OracleAnalyzer {
             .await?;
         let dnas = self.dna_repo.find_by_entity(request.entity_id).await?;
 
-        let identity_score = request
-            .identity_score
-            .unwrap_or(entity.risk_score);
+        let identity_score = request.identity_score.unwrap_or(entity.risk_score);
         let graph_score = request.graph_score.unwrap_or_else(|| {
             if dnas.is_empty() {
                 0.5
@@ -62,9 +63,9 @@ impl OracleAnalyzer {
                 histories.iter().map(|h| h.risk_score).sum::<f64>() / histories.len() as f64
             }
         });
-        let probability_score = request.probability_score.unwrap_or_else(|| {
-            (identity_score + graph_score + temporal_score) / 3.0
-        });
+        let probability_score = request
+            .probability_score
+            .unwrap_or_else(|| (identity_score + graph_score + temporal_score) / 3.0);
 
         let enriched_request = DecisionRequest {
             entity_id: request.entity_id,
@@ -100,7 +101,10 @@ impl OracleAnalyzer {
         Ok(response)
     }
 
-    pub async fn preserve_evidence(&self, request: EvidenceRequest) -> Result<EvidenceResponse, AppError> {
+    pub async fn preserve_evidence(
+        &self,
+        request: EvidenceRequest,
+    ) -> Result<EvidenceResponse, AppError> {
         let _entity = self.entity_repo.find_by_id(request.entity_id).await?;
 
         let record = self.evidence.create_record(

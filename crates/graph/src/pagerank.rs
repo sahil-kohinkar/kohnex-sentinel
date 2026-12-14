@@ -19,7 +19,11 @@ impl PageRankEngine {
         }
     }
 
-    pub fn with_params(damping_factor: f64, max_iterations: usize, convergence_threshold: f64) -> Self {
+    pub fn with_params(
+        damping_factor: f64,
+        max_iterations: usize,
+        convergence_threshold: f64,
+    ) -> Self {
         Self {
             damping_factor,
             max_iterations,

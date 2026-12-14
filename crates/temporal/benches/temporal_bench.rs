@@ -17,7 +17,13 @@ fn bench_montecarlo(c: &mut Criterion) {
 fn bench_prediction(c: &mut Criterion) {
     let engine = PredictionEngine::new();
     let behaviors: Vec<String> = (0..20)
-        .map(|i| if i < 8 { "recon".into() } else { "enumeration".into() })
+        .map(|i| {
+            if i < 8 {
+                "recon".into()
+            } else {
+                "enumeration".into()
+            }
+        })
         .collect();
     c.bench_function("prediction_identify_stage_20_behaviors", |b| {
         b.iter(|| engine.identify_current_stage(&behaviors))

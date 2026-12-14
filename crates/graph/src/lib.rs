@@ -1,15 +1,15 @@
-pub mod models;
-pub mod graphify;
-pub mod dijkstra;
-pub mod pagerank;
-pub mod centrality;
-pub mod relationship;
 pub mod analyzer;
+pub mod centrality;
+pub mod dijkstra;
+pub mod graphify;
+pub mod models;
+pub mod pagerank;
+pub mod relationship;
 
 pub use analyzer::GraphAnalyzer;
-pub use graphify::GraphifyEngine;
-pub use dijkstra::DijkstraEngine;
-pub use pagerank::PageRankEngine;
 pub use centrality::CentralityEngine;
-pub use relationship::RelationshipEngine;
+pub use dijkstra::DijkstraEngine;
+pub use graphify::GraphifyEngine;
 pub use models::*;
+pub use pagerank::PageRankEngine;
+pub use relationship::RelationshipEngine;

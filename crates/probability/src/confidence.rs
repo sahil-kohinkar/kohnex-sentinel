@@ -6,13 +6,7 @@ impl ConfidenceScorer {
         Self
     }
 
-    pub fn score(
-        &self,
-        data_points: usize,
-        consistency: f64,
-        recency: f64,
-        agreement: f64,
-    ) -> f64 {
+    pub fn score(&self, data_points: usize, consistency: f64, recency: f64, agreement: f64) -> f64 {
         let data_conf = (data_points as f64 / 100.0).clamp(0.1, 1.0) * 0.35;
         let consistency_conf = consistency.clamp(0.0, 1.0) * 0.25;
         let recency_conf = recency.clamp(0.0, 1.0) * 0.15;
@@ -58,11 +52,8 @@ impl ConfidenceScorer {
             return 1.0;
         }
         let mean: f64 = values.iter().sum::<f64>() / values.len() as f64;
-        let variance: f64 = values
-            .iter()
-            .map(|v| (v - mean).powi(2))
-            .sum::<f64>()
-            / values.len() as f64;
+        let variance: f64 =
+            values.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / values.len() as f64;
         let std_dev = variance.sqrt();
         (1.0 - std_dev.min(1.0)).clamp(0.0, 1.0)
     }

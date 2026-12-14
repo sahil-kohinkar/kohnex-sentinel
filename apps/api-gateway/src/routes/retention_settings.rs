@@ -1,10 +1,4 @@
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::IntoResponse,
-    routing::get,
-    Json, Router,
-};
+use axum::{extract::State, http::StatusCode, response::IntoResponse, routing::get, Json, Router};
 use serde::Serialize;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -31,29 +25,30 @@ pub fn routes() -> Router<Arc<Mutex<AppState>>> {
         (status = 500, description = "Internal server error"),
     ),
 )]
-async fn get_retention_config(
-    State(state): State<Arc<Mutex<AppState>>>,
-) -> impl IntoResponse {
+async fn get_retention_config(State(state): State<Arc<Mutex<AppState>>>) -> impl IntoResponse {
     let pool = {
         let app = state.lock().await;
         app.entity_repo.pool().clone()
     };
 
-    let rows: Vec<(String, String)> = match sqlx::query_as(
-        "SELECT key, value FROM retention_config"
-    )
-        .fetch_all(&pool)
-        .await
-    {
-        Ok(r) => r,
-        Err(_) => {
-            return (StatusCode::OK, Json(serde_json::json!(RetentionConfig {
-                retain_audit_days: 90,
-                retain_risk_days: 365,
-                retain_ioc_days: 180,
-            }))).into_response();
-        }
-    };
+    let rows: Vec<(String, String)> =
+        match sqlx::query_as("SELECT key, value FROM retention_config")
+            .fetch_all(&pool)
+            .await
+        {
+            Ok(r) => r,
+            Err(_) => {
+                return (
+                    StatusCode::OK,
+                    Json(serde_json::json!(RetentionConfig {
+                        retain_audit_days: 90,
+                        retain_risk_days: 365,
+                        retain_ioc_days: 180,
+                    })),
+                )
+                    .into_response();
+            }
+        };
 
     let mut config = RetentionConfig {
         retain_audit_days: 90,

@@ -48,7 +48,12 @@ impl DefaultThreatVectorEngine {
             depth: 0,
         });
 
-        while let Some(State { cost, position, depth }) = heap.pop() {
+        while let Some(State {
+            cost,
+            position,
+            depth,
+        }) = heap.pop()
+        {
             if depth >= max_depth {
                 continue;
             }
@@ -150,8 +155,8 @@ impl ThreatVectorEngine for DefaultThreatVectorEngine {
 
         match Self::find_best_target(&distances, &centrality, node_id) {
             Some((target, score, path_len)) => {
-                let confidence = (score.min(1.0) * 0.7 + (path_len as f64 / depth as f64) * 0.3)
-                    .min(1.0);
+                let confidence =
+                    (score.min(1.0) * 0.7 + (path_len as f64 / depth as f64) * 0.3).min(1.0);
                 Ok(VectorPrediction {
                     predicted_target: target,
                     confidence,

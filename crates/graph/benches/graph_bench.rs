@@ -1,6 +1,6 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use kohnex_graph::{DijkstraEngine, PageRankEngine, CentralityEngine};
-use kohnex_graph::models::{EntityGraph, GraphNode, GraphEdge, NodeType};
+use kohnex_graph::models::{EntityGraph, GraphEdge, GraphNode, NodeType};
+use kohnex_graph::{CentralityEngine, DijkstraEngine, PageRankEngine};
 use uuid::Uuid;
 
 fn build_large_graph(size: usize) -> EntityGraph {

@@ -84,7 +84,10 @@ impl IocRepository {
         Ok(row)
     }
 
-    pub async fn bulk_upsert(&self, iocs: &[CreateIoc]) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
+    pub async fn bulk_upsert(
+        &self,
+        iocs: &[CreateIoc],
+    ) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
         let mut rows = Vec::with_capacity(iocs.len());
         for ioc in iocs {
             rows.push(self.upsert(ioc).await?);
@@ -92,7 +95,11 @@ impl IocRepository {
         Ok(rows)
     }
 
-    pub async fn lookup(&self, indicator_type: &str, indicator_value: &str) -> Result<Option<ThreatIntelIocRow>, sqlx::Error> {
+    pub async fn lookup(
+        &self,
+        indicator_type: &str,
+        indicator_value: &str,
+    ) -> Result<Option<ThreatIntelIocRow>, sqlx::Error> {
         let row = sqlx::query_as::<_, ThreatIntelIocRow>(
             r#"
             SELECT id, indicator_type, indicator_value, confidence, severity, source, description,
@@ -109,7 +116,10 @@ impl IocRepository {
         Ok(row)
     }
 
-    pub async fn lookup_by_entity_ip(&self, ip_address: &str) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
+    pub async fn lookup_by_entity_ip(
+        &self,
+        ip_address: &str,
+    ) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
         sqlx::query_as::<_, ThreatIntelIocRow>(
             r#"
             SELECT id, indicator_type, indicator_value, confidence, severity, source, description,
@@ -124,7 +134,11 @@ impl IocRepository {
         .await
     }
 
-    pub async fn list_active(&self, limit: i64, offset: i64) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
+    pub async fn list_active(
+        &self,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
         sqlx::query_as::<_, ThreatIntelIocRow>(
             r#"
             SELECT id, indicator_type, indicator_value, confidence, severity, source, description,
@@ -174,7 +188,12 @@ impl IocRepository {
         Ok(row)
     }
 
-    pub async fn search(&self, q: &str, limit: i64, offset: i64) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
+    pub async fn search(
+        &self,
+        q: &str,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<ThreatIntelIocRow>, sqlx::Error> {
         let pattern = format!("%{}%", q.replace('%', "\\%").replace('_', "\\_"));
         sqlx::query_as::<_, ThreatIntelIocRow>(
             r#"
@@ -197,7 +216,10 @@ impl IocRepository {
         .await
     }
 
-    pub async fn recent_matches(&self, limit: i64) -> Result<Vec<ThreatIntelMatchRow>, sqlx::Error> {
+    pub async fn recent_matches(
+        &self,
+        limit: i64,
+    ) -> Result<Vec<ThreatIntelMatchRow>, sqlx::Error> {
         sqlx::query_as::<_, ThreatIntelMatchRow>(
             r#"
             SELECT id, ioc_id, entity_id, match_type, match_value, context, matched_at

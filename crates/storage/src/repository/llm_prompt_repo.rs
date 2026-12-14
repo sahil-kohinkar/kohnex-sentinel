@@ -1,6 +1,6 @@
+use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
-use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, sqlx::FromRow, Serialize, Deserialize)]
 pub struct LlmPromptLogRow {
@@ -64,7 +64,11 @@ impl LlmPromptRepository {
         Ok(())
     }
 
-    pub async fn list_recent(&self, limit: i64, offset: i64) -> Result<Vec<LlmPromptLogRow>, sqlx::Error> {
+    pub async fn list_recent(
+        &self,
+        limit: i64,
+        offset: i64,
+    ) -> Result<Vec<LlmPromptLogRow>, sqlx::Error> {
         let rows = sqlx::query_as::<_, LlmPromptLogRow>(
             r#"
             SELECT id, user_id, prompt_hash, prompt_preview, risk_score, decision, confidence, findings, latency_ms, model, token_count, created_at
@@ -89,13 +93,20 @@ impl LlmPromptRepository {
 
     pub async fn stats(&self) -> Result<LlmPromptStats, sqlx::Error> {
         let total: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM llm_prompt_logs")
-            .fetch_one(&self.pool).await?;
-        let blocked: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM llm_prompt_logs WHERE decision = 'block'")
-            .fetch_one(&self.pool).await?;
-        let escalated: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM llm_prompt_logs WHERE decision = 'escalate'")
-            .fetch_one(&self.pool).await?;
-        let high_risk: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM llm_prompt_logs WHERE risk_score >= 0.7")
-            .fetch_one(&self.pool).await?;
+            .fetch_one(&self.pool)
+            .await?;
+        let blocked: (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM llm_prompt_logs WHERE decision = 'block'")
+                .fetch_one(&self.pool)
+                .await?;
+        let escalated: (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM llm_prompt_logs WHERE decision = 'escalate'")
+                .fetch_one(&self.pool)
+                .await?;
+        let high_risk: (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM llm_prompt_logs WHERE risk_score >= 0.7")
+                .fetch_one(&self.pool)
+                .await?;
         Ok(LlmPromptStats {
             total: total.0,
             blocked: blocked.0,

@@ -1,10 +1,8 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use kohnex_oracle::{OracleEngine, HoneybeeQuorum, EvidenceEngine, ResponseEngine};
-use kohnex_oracle::models::{
-    DecisionRequest, DecisionAction, EvidenceRecord, LayerVote,
-};
-use uuid::Uuid;
 use chrono::Utc;
+use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use kohnex_oracle::models::{DecisionAction, DecisionRequest, EvidenceRecord, LayerVote};
+use kohnex_oracle::{EvidenceEngine, HoneybeeQuorum, OracleEngine, ResponseEngine};
+use uuid::Uuid;
 
 fn bench_oracle_decision(c: &mut Criterion) {
     let engine = OracleEngine::new();
@@ -116,5 +114,11 @@ fn bench_response(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, bench_oracle_decision, bench_quorum, bench_evidence, bench_response);
+criterion_group!(
+    benches,
+    bench_oracle_decision,
+    bench_quorum,
+    bench_evidence,
+    bench_response
+);
 criterion_main!(benches);

@@ -32,10 +32,16 @@ impl OracleEngine {
         let temporal_score = request.temporal_score.unwrap_or(0.5);
         let probability_score = request.probability_score.unwrap_or(0.5);
 
-        let identity_action = self.quorum.action_from_score(identity_score, identity_score);
+        let identity_action = self
+            .quorum
+            .action_from_score(identity_score, identity_score);
         let graph_action = self.quorum.action_from_score(graph_score, graph_score);
-        let temporal_action = self.quorum.action_from_score(temporal_score, temporal_score);
-        let probability_action = self.quorum.action_from_score(probability_score, probability_score);
+        let temporal_action = self
+            .quorum
+            .action_from_score(temporal_score, temporal_score);
+        let probability_action = self
+            .quorum
+            .action_from_score(probability_score, probability_score);
 
         let mut votes = vec![
             LayerVote {
@@ -121,11 +127,9 @@ impl OracleEngine {
             safety_action
         };
 
-        let reason = self.response.generate_reason(
-            &final_action,
-            &quorum_result,
-            &votes,
-        );
+        let reason = self
+            .response
+            .generate_reason(&final_action, &quorum_result, &votes);
 
         let evidence_records: Vec<EvidenceRecord> = votes
             .iter()
@@ -174,11 +178,7 @@ impl OracleEngine {
         }
     }
 
-    pub fn evaluate(
-        &self,
-        entity_id: Uuid,
-        scores: &[(&str, f64)],
-    ) -> DecisionResponse {
+    pub fn evaluate(&self, entity_id: Uuid, scores: &[(&str, f64)]) -> DecisionResponse {
         let mut identity = None;
         let mut graph = None;
         let mut temporal = None;
@@ -285,7 +285,12 @@ mod tests {
     #[test]
     fn test_evaluate_scores() {
         let oracle = OracleEngine::new();
-        let scores = [("identity", 0.9), ("graph", 0.7), ("temporal", 0.5), ("probability", 0.3)];
+        let scores = [
+            ("identity", 0.9),
+            ("graph", 0.7),
+            ("temporal", 0.5),
+            ("probability", 0.3),
+        ];
         let result = oracle.evaluate(Uuid::new_v4(), &scores);
         assert_eq!(result.quorum_summary.votes.len(), 4);
     }

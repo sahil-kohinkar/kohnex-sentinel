@@ -11,7 +11,12 @@ impl RelationshipEngine {
         Self
     }
 
-    pub fn score(&self, graph: &EntityGraph, source_id: Uuid, target_id: Uuid) -> RelationshipResult {
+    pub fn score(
+        &self,
+        graph: &EntityGraph,
+        source_id: Uuid,
+        target_id: Uuid,
+    ) -> RelationshipResult {
         let direct_edges: Vec<&crate::models::GraphEdge> = graph
             .edges
             .iter()
@@ -22,24 +27,28 @@ impl RelationshipEngine {
             .collect();
 
         let weight_sum: f64 = direct_edges.iter().map(|e| e.weight).sum();
-        let relationship_types: HashSet<&str> = direct_edges.iter().map(|e| e.relationship.as_str()).collect();
+        let relationship_types: HashSet<&str> = direct_edges
+            .iter()
+            .map(|e| e.relationship.as_str())
+            .collect();
 
         let shared_neighbors = self.shared_neighbors(graph, source_id, target_id);
-        let jaccard = if graph.neighbors(source_id).is_empty() && graph.neighbors(target_id).is_empty() {
-            0.0
-        } else {
-            let union_size = graph
-                .neighbors(source_id)
-                .iter()
-                .chain(graph.neighbors(target_id).iter())
-                .collect::<HashSet<_>>()
-                .len();
-            if union_size == 0 {
+        let jaccard =
+            if graph.neighbors(source_id).is_empty() && graph.neighbors(target_id).is_empty() {
                 0.0
             } else {
-                shared_neighbors as f64 / union_size as f64
-            }
-        };
+                let union_size = graph
+                    .neighbors(source_id)
+                    .iter()
+                    .chain(graph.neighbors(target_id).iter())
+                    .collect::<HashSet<_>>()
+                    .len();
+                if union_size == 0 {
+                    0.0
+                } else {
+                    shared_neighbors as f64 / union_size as f64
+                }
+            };
 
         let edge_strength = if direct_edges.is_empty() {
             0.0
@@ -101,8 +110,8 @@ impl RelationshipEngine {
             return 0.0;
         }
 
-        let avg_campaign_risk: f64 = campaign_nodes.iter().map(|n| n.risk_score).sum::<f64>()
-            / campaign_nodes.len() as f64;
+        let avg_campaign_risk: f64 =
+            campaign_nodes.iter().map(|n| n.risk_score).sum::<f64>() / campaign_nodes.len() as f64;
 
         let edges_to_campaigns: usize = graph
             .edges

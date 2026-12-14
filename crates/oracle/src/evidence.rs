@@ -56,7 +56,8 @@ impl EvidenceEngine {
             };
         }
 
-        let mut layer_counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+        let mut layer_counts: std::collections::HashMap<String, usize> =
+            std::collections::HashMap::new();
         let mut total_score = 0.0;
         let mut max_score: f64 = 0.0;
         let mut earliest = records[0].timestamp;
@@ -86,15 +87,20 @@ impl EvidenceEngine {
         }
     }
 
-    pub fn filter_by_layer<'a>(&self, records: &'a [EvidenceRecord], layer: &str) -> Vec<&'a EvidenceRecord> {
+    pub fn filter_by_layer<'a>(
+        &self,
+        records: &'a [EvidenceRecord],
+        layer: &str,
+    ) -> Vec<&'a EvidenceRecord> {
         records.iter().filter(|r| r.source_layer == layer).collect()
     }
 
-    pub fn filter_by_min_score<'a>(&self, records: &'a [EvidenceRecord], min_score: f64) -> Vec<&'a EvidenceRecord> {
-        records
-            .iter()
-            .filter(|r| r.score >= min_score)
-            .collect()
+    pub fn filter_by_min_score<'a>(
+        &self,
+        records: &'a [EvidenceRecord],
+        min_score: f64,
+    ) -> Vec<&'a EvidenceRecord> {
+        records.iter().filter(|r| r.score >= min_score).collect()
     }
 }
 
@@ -135,10 +141,18 @@ mod tests {
     #[test]
     fn test_create_batch() {
         let engine = EvidenceEngine::new();
-        let records = engine.create_batch(Uuid::new_v4(), &[
-            ("identity", "fingerprint", serde_json::json!({"h": "a"}), 0.9),
-            ("graph", "edge", serde_json::json!({"w": 0.5}), 0.7),
-        ]);
+        let records = engine.create_batch(
+            Uuid::new_v4(),
+            &[
+                (
+                    "identity",
+                    "fingerprint",
+                    serde_json::json!({"h": "a"}),
+                    0.9,
+                ),
+                ("graph", "edge", serde_json::json!({"w": 0.5}), 0.7),
+            ],
+        );
         assert_eq!(records.len(), 2);
     }
 
@@ -152,11 +166,14 @@ mod tests {
     #[test]
     fn test_summarize() {
         let engine = EvidenceEngine::new();
-        let records = engine.create_batch(Uuid::new_v4(), &[
-            ("identity", "a", serde_json::json!({}), 0.8),
-            ("graph", "b", serde_json::json!({}), 0.6),
-            ("identity", "c", serde_json::json!({}), 0.9),
-        ]);
+        let records = engine.create_batch(
+            Uuid::new_v4(),
+            &[
+                ("identity", "a", serde_json::json!({}), 0.8),
+                ("graph", "b", serde_json::json!({}), 0.6),
+                ("identity", "c", serde_json::json!({}), 0.9),
+            ],
+        );
         let summary = engine.summarize(&records);
         assert_eq!(summary.total_count, 3);
         assert_eq!(summary.layers.len(), 2);
@@ -167,10 +184,13 @@ mod tests {
     #[test]
     fn test_filter_by_layer() {
         let engine = EvidenceEngine::new();
-        let records = engine.create_batch(Uuid::new_v4(), &[
-            ("identity", "a", serde_json::json!({}), 0.8),
-            ("graph", "b", serde_json::json!({}), 0.6),
-        ]);
+        let records = engine.create_batch(
+            Uuid::new_v4(),
+            &[
+                ("identity", "a", serde_json::json!({}), 0.8),
+                ("graph", "b", serde_json::json!({}), 0.6),
+            ],
+        );
         let filtered = engine.filter_by_layer(&records, "identity");
         assert_eq!(filtered.len(), 1);
     }
@@ -178,10 +198,13 @@ mod tests {
     #[test]
     fn test_filter_by_min_score() {
         let engine = EvidenceEngine::new();
-        let records = engine.create_batch(Uuid::new_v4(), &[
-            ("identity", "a", serde_json::json!({}), 0.8),
-            ("graph", "b", serde_json::json!({}), 0.4),
-        ]);
+        let records = engine.create_batch(
+            Uuid::new_v4(),
+            &[
+                ("identity", "a", serde_json::json!({}), 0.8),
+                ("graph", "b", serde_json::json!({}), 0.4),
+            ],
+        );
         let filtered = engine.filter_by_min_score(&records, 0.6);
         assert_eq!(filtered.len(), 1);
     }

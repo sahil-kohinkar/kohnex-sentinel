@@ -51,9 +51,7 @@ impl PredictionEngine {
             for behavior in observed_behaviors {
                 let behavior_lower = behavior.to_lowercase();
                 let stage_lower = stage_name.to_lowercase();
-                if behavior_lower.contains(&stage_lower)
-                    || stage_lower.contains(&behavior_lower)
-                {
+                if behavior_lower.contains(&stage_lower) || stage_lower.contains(&behavior_lower) {
                     highest_stage = highest_stage.max(stage_idx + 1);
                 }
             }
@@ -69,7 +67,10 @@ impl PredictionEngine {
         }
     }
 
-    fn calculate_base_probability(&self, trajectory: &[(chrono::DateTime<chrono::Utc>, f64)]) -> f64 {
+    fn calculate_base_probability(
+        &self,
+        trajectory: &[(chrono::DateTime<chrono::Utc>, f64)],
+    ) -> f64 {
         if trajectory.is_empty() {
             return 0.3;
         }
@@ -127,13 +128,11 @@ impl PredictionEngine {
         let stages: Vec<AttackStage> = ATTACK_CHAIN
             .iter()
             .enumerate()
-            .map(|(i, name)| {
-                AttackStage {
-                    name: name.to_string(),
-                    probability: self.stage_success_probability(i, current_stage),
-                    typical_duration_secs: self.typical_stage_duration(i),
-                    completed: i < current_stage,
-                }
+            .map(|(i, name)| AttackStage {
+                name: name.to_string(),
+                probability: self.stage_success_probability(i, current_stage),
+                typical_duration_secs: self.typical_stage_duration(i),
+                completed: i < current_stage,
             })
             .collect();
 
@@ -217,8 +216,14 @@ mod tests {
         let engine = PredictionEngine::new();
         let result = engine.predict_next(
             Uuid::new_v4(),
-            &["reconnaissance".into(), "enumeration".into(), "credential_stuffing".into()],
-            &(0..20).map(|i| (chrono::Utc::now(), i as f64 * 0.05)).collect::<Vec<_>>(),
+            &[
+                "reconnaissance".into(),
+                "enumeration".into(),
+                "credential_stuffing".into(),
+            ],
+            &(0..20)
+                .map(|i| (chrono::Utc::now(), i as f64 * 0.05))
+                .collect::<Vec<_>>(),
         );
         assert!(!result.next_attack.is_empty());
         assert!(result.probability > 0.0);

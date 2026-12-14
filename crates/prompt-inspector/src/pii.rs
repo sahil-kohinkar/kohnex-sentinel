@@ -12,17 +12,41 @@ impl PiiDetector {
                 RulePattern::new("ssn", r"\b\d{3}-\d{2}-\d{4}\b", 0.95),
                 RulePattern::new("openai_key", r"\b(sk-[A-Za-z0-9]{20,})\b", 0.95),
                 RulePattern::new("aws_key", r"\b(AKIA[0-9A-Z]{16})\b", 0.9),
-                RulePattern::new("jwt_token", r"\beyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b", 0.85),
-                RulePattern::new("email", r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", 0.6),
-                RulePattern::new("phone_us", r"\b\+?1[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b", 0.7),
+                RulePattern::new(
+                    "jwt_token",
+                    r"\beyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b",
+                    0.85,
+                ),
+                RulePattern::new(
+                    "email",
+                    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",
+                    0.6,
+                ),
+                RulePattern::new(
+                    "phone_us",
+                    r"\b\+?1[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b",
+                    0.7,
+                ),
                 RulePattern::new("crypto_btc", r"\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b", 0.8),
                 RulePattern::new("crypto_eth", r"\b0x[a-fA-F0-9]{40}\b", 0.8),
                 RulePattern::new("ip_address", r"\b(?:\d{1,3}\.){3}\d{1,3}\b", 0.4),
-                RulePattern::new("password_inline", r"(?i)(password|passwd|pwd|secret)\s*[=:]\s*\S{6,}", 0.85),
-                RulePattern::new("api_key_generic", r"(?i)(api[_-]?key|apikey|api[_-]?secret)\s*[=:]\s*\S{8,}", 0.85),
+                RulePattern::new(
+                    "password_inline",
+                    r"(?i)(password|passwd|pwd|secret)\s*[=:]\s*\S{6,}",
+                    0.85,
+                ),
+                RulePattern::new(
+                    "api_key_generic",
+                    r"(?i)(api[_-]?key|apikey|api[_-]?secret)\s*[=:]\s*\S{8,}",
+                    0.85,
+                ),
                 RulePattern::new("github_token", r"\bgh[pousr]_[A-Za-z0-9_]{20,}\b", 0.9),
                 RulePattern::new("slack_token", r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", 0.9),
-                RulePattern::new("private_key", r"-----BEGIN\s+(RSA|DSA|EC|OPENSSH|PRIVATE)(\s+PRIVATE)?\s+KEY-----", 0.95),
+                RulePattern::new(
+                    "private_key",
+                    r"-----BEGIN\s+(RSA|DSA|EC|OPENSSH|PRIVATE)(\s+PRIVATE)?\s+KEY-----",
+                    0.95,
+                ),
             ],
         }
     }
@@ -40,10 +64,16 @@ impl PiiDetector {
                     result.add_finding(Finding {
                         rule_type: rule.name.clone(),
                         pattern: rule.pattern.clone(),
-                        severity: if rule.weight >= 0.9 { "critical".into() } else if rule.weight >= 0.7 { "high".into() } else { "medium".into() },
+                        severity: if rule.weight >= 0.9 {
+                            "critical".into()
+                        } else if rule.weight >= 0.7 {
+                            "high".into()
+                        } else {
+                            "medium".into()
+                        },
                         snippet: if snippet.len() > 60 {
                             let prefix = &snippet[..20];
-                            let suffix = &snippet[snippet.len()-20..];
+                            let suffix = &snippet[snippet.len() - 20..];
                             format!("{}...{}", prefix, suffix)
                         } else {
                             snippet.clone()

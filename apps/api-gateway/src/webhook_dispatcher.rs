@@ -1,6 +1,6 @@
+use futures_util::StreamExt;
 use std::sync::Arc;
 use tokio::sync::Mutex;
-use futures_util::StreamExt;
 
 use crate::state::AppState;
 
@@ -32,10 +32,22 @@ pub async fn spawn(state: Arc<Mutex<AppState>>) {
                 Err(_) => continue,
             };
 
-            let decision = payload.get("decision").and_then(|d| d.as_str()).unwrap_or("");
-            let entity_id = payload.get("entity_id").and_then(|d| d.as_str()).unwrap_or("");
-            let confidence = payload.get("confidence").and_then(|d| d.as_f64()).unwrap_or(0.0);
-            let reasoning = payload.get("reasoning").and_then(|d| d.as_str()).unwrap_or("");
+            let decision = payload
+                .get("decision")
+                .and_then(|d| d.as_str())
+                .unwrap_or("");
+            let entity_id = payload
+                .get("entity_id")
+                .and_then(|d| d.as_str())
+                .unwrap_or("");
+            let confidence = payload
+                .get("confidence")
+                .and_then(|d| d.as_f64())
+                .unwrap_or(0.0);
+            let reasoning = payload
+                .get("reasoning")
+                .and_then(|d| d.as_str())
+                .unwrap_or("");
 
             let trigger_decision = matches!(decision, "block" | "escalate");
 
