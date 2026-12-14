@@ -35,7 +35,7 @@ utoipa-swagger-ui = { version = "7", features = ["axum"] }
 jsonwebtoken = "9"
 futures-util = "0.3"
 tokio-stream = "0.1"
-prometheus = { version = "0.13", features = ["process"] }
+prometheus = { version = "0.14", features = ["process"] }
 reqwest = { version = "0.12", features = ["json"] }
 bcrypt = "0.15"
 sha2 = { workspace = true }
