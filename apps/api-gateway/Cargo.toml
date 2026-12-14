@@ -29,7 +29,7 @@ uuid = { workspace = true }
 chrono = { workspace = true }
 thiserror = { workspace = true }
 dotenvy = "0.15"
-async-nats = "0.34"
+async-nats = "0.53"
 utoipa = { version = "4", features = ["axum_extras", "chrono", "uuid"] }
 utoipa-swagger-ui = { version = "7", features = ["axum"] }
 jsonwebtoken = "9"
