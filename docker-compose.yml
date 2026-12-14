@@ -61,6 +61,7 @@ services:
       RATE_LIMIT_PER_MINUTE: 1000
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set — generate one with: openssl rand -hex 32}
       API_KEY: ${API_KEY:?API_KEY must be set — generate one with: openssl rand -hex 32}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:3000}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
       interval: 15s

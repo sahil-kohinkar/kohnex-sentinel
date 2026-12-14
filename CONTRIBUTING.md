@@ -33,6 +33,24 @@ npm install
 npm run dev
 ```
 
+### Windows without Visual Studio
+
+The default Windows Rust target is `x86_64-pc-windows-msvc`, which needs the MSVC
+linker from Visual Studio Build Tools. If you do not have those installed, use the GNU
+target instead — it links against mingw-w64, which ships with MSYS2:
+
+```powershell
+rustup toolchain install 1.88.0-x86_64-pc-windows-gnu
+$env:Path = "C:\msys64\mingw64\bin;$env:Path"
+cargo +1.88.0-x86_64-pc-windows-gnu check --workspace --all-targets
+```
+
+`ring` (pulled in by `async-nats`) compiles C, so a working `gcc` must be on `PATH`.
+The `+toolchain` argument overrides `rust-toolchain.toml` for that invocation only.
+
+To keep build output off a small system drive, set `CARGO_TARGET_DIR` to a roomier
+location before building.
+
 ## Before you open a pull request
 
 Run the same checks CI runs. A pull request that fails these will not be reviewed.

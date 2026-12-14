@@ -106,7 +106,20 @@ git clone https://github.com/kohnex/kohnex-sentinel.git
 cd kohnex-sentinel
 
 cp .env.example .env
-# Set JWT_SECRET and API_KEY before starting anything non-local
+```
+
+Open `.env` and set `JWT_SECRET` and `API_KEY` to two long random strings. The gateway
+validates configuration at startup and refuses to boot with either one empty:
+
+```bash
+# macOS / Linux — writes both values in place
+sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env
+sed -i "s|^API_KEY=.*|API_KEY=$(openssl rand -hex 32)|" .env
+```
+
+Then:
+
+```bash
 docker compose up --build
 ```
 
@@ -119,8 +132,12 @@ docker compose up --build
 | Grafana | http://localhost:3001 |
 | Loki | http://localhost:3100 |
 
+**First run:** there is no seeded account. Open http://localhost:3000, choose
+*Don't have an account?*, and register — the first user is created with the `viewer` role.
+
 Migrations in `infra/postgres/migrations/` are applied automatically on first boot by the
-Postgres container. To load demo data:
+Postgres container, and again by the gateway at startup (a second application is a logged
+warning, not a failure). To load demo data:
 
 ```bash
 docker compose exec -T postgres psql -U kohnex -d kohnex < infra/postgres/seed.sql
@@ -162,6 +179,7 @@ All configuration is environment-based. See [`.env.example`](.env.example).
 | `NATS_URL` | — | **yes** | NATS connection string |
 | `JWT_SECRET` | — | **yes** | Signing key for issued tokens |
 | `API_KEY` | — | **yes** | Static key for service-to-service calls |
+| `CORS_ALLOWED_ORIGIN` | `http://localhost:3000` | no | Browser origin allowed when `ENVIRONMENT=production` |
 | `LOG_LEVEL` | `info` | no | `trace` / `debug` / `info` / `warn` / `error` |
 | `ENVIRONMENT` | `development` | no | `development` or `production` |
 | `MAX_REQUEST_SIZE` | `1048576` | no | Request body limit, bytes |
@@ -291,6 +309,20 @@ a frontend build, and `cargo audit`.
 
 ---
 
+## Known limitations
+
+**The Rust toolchain is pinned to 1.88.0.** `sqlx 0.7.4` does not compile on newer rustc —
+`sqlx-postgres` fails with `the trait bound !: Decode<'_> is not satisfied` because of the
+never-type fallback change. Upgrading to `sqlx 0.8.x` lifts the pin and is the next planned
+change. Until then, `rust-toolchain.toml` and the Docker builder both pin 1.88.
+
+**No seeded account.** The `users` table starts empty. Register through the dashboard or
+`POST /auth/register`; the first user gets the `viewer` role.
+
+**Migrations apply twice.** The Postgres container runs `infra/postgres/migrations/` as init
+scripts, and the gateway runs `sqlx::migrate` at startup. Both are idempotent, and a second
+application logs a warning rather than failing, but it is redundant.
+
 ## Contributing
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first — it covers
@@ -306,6 +338,12 @@ Do not open a public issue for a vulnerability. See [SECURITY.md](SECURITY.md) f
 disclosure process and response targets.
 
 ---
+
+## Related
+
+**Kaal** is the hosted product built on Kohnex Sentinel — https://kaal.kohnex.io. The engine
+in this repository is the open-source core; Kaal adds managed deployment, multi-tenant
+isolation, and support.
 
 ## License
 

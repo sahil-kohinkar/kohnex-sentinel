@@ -80,7 +80,7 @@ impl AppConfig {
                 .parse()
                 .expect("LLM_CB_COOLDOWN_SECS must be a valid number"),
             cors_allowed_origin: env::var("CORS_ALLOWED_ORIGIN")
-                .unwrap_or_else(|_| "https://kaal.kohnex.io".into()),
+                .unwrap_or_else(|_| "http://localhost:3000".into()),
             bcrypt_cost: env::var("BCRYPT_COST")
                 .unwrap_or_else(|_| "12".into())
                 .parse()
