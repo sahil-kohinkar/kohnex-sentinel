@@ -195,7 +195,7 @@ All configuration is environment-based. See [`.env.example`](.env.example).
 
 The gateway exposes a REST API with OpenAPI documentation generated from the handlers
 themselves (`utoipa`). Interactive docs are served at `/swagger-ui`; the raw spec is at
-`/api-docs/openapi.json`.
+`/openapi.json`.
 
 | Area | Routes |
 |---|---|
