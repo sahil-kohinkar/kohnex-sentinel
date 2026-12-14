@@ -1,0 +1,43 @@
+[package]
+name = "kohnex-api-gateway"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kohnex-identity = { path = "../../crates/identity" }
+kohnex-graph = { path = "../../crates/graph" }
+kohnex-temporal = { path = "../../crates/temporal" }
+kohnex-models = { path = "../../crates/models" }
+kohnex-storage = { path = "../../crates/storage" }
+kohnex-messaging = { path = "../../crates/messaging" }
+kohnex-common = { path = "../../crates/common" }
+kohnex-telemetry = { path = "../../crates/telemetry" }
+kohnex-probability = { path = "../../crates/probability" }
+kohnex-oracle = { path = "../../crates/oracle" }
+kohnex-habituation = { path = "../../enhancements/habituation" }
+kohnex-threat-vector = { path = "../../enhancements/threat_vector" }
+kohnex-associative-memory = { path = "../../enhancements/associative_memory" }
+kohnex-prompt-inspector = { path = "../../crates/prompt-inspector" }
+axum = { version = "0.7", features = ["macros"] }
+tokio = { workspace = true }
+tower-http = { version = "0.5", features = ["cors", "trace", "limit"] }
+tower = { version = "0.4", features = ["util"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+dotenvy = "0.15"
+async-nats = "0.34"
+utoipa = { version = "4", features = ["axum_extras", "chrono", "uuid"] }
+utoipa-swagger-ui = { version = "7", features = ["axum"] }
+jsonwebtoken = "9"
+futures-util = "0.3"
+tokio-stream = "0.1"
+prometheus = { version = "0.13", features = ["process"] }
+reqwest = { version = "0.12", features = ["json"] }
+bcrypt = "0.15"
+sha2 = { workspace = true }
+sqlx = { version = "0.7", features = ["runtime-tokio", "postgres", "chrono"] }
+url = "2"

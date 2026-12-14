@@ -1,0 +1,58 @@
+{
+  "title": "Kohnex Sentinel – Overview",
+  "uid": "kohnex-overview",
+  "tags": ["kohnex", "overview"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "panels": [
+    {
+      "title": "API Request Rate (1m)",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "rate(http_requests_total[1m])", "legendFormat": "requests/s" }
+      ]
+    },
+    {
+      "title": "Active Decisions by Action",
+      "type": "bargauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum by(action) (kohnex_decisions_total)", "legendFormat": "{{action}}" }
+      ]
+    },
+    {
+      "title": "Decision Rate",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "rate(kohnex_decisions_total[5m])", "legendFormat": "decisions/s" }
+      ]
+    },
+    {
+      "title": "Block Rate",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum(rate(kohnex_decisions_total{action=\"block\"}[5m]))" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 0.5 }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

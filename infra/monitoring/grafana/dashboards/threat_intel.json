@@ -1,0 +1,55 @@
+{
+  "title": "Kohnex Sentinel – Threat Intel & CVE",
+  "uid": "kohnex-threat-intel",
+  "tags": ["kohnex", "threat-intel", "cve"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "panels": [
+    {
+      "title": "IOC Severity Breakdown",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum by(severity) (kohnex_iocs_total)", "legendFormat": "{{severity}}" }
+      ]
+    },
+    {
+      "title": "IOC Types Distribution",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum by(type) (kohnex_iocs_by_type_total)", "legendFormat": "{{type}}" }
+      ]
+    },
+    {
+      "title": "CVE CVSS Score Distribution",
+      "type": "bargauge",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum by(severity) (kohnex_cve_mappings_total)", "legendFormat": "{{severity}}" }
+      ]
+    },
+    {
+      "title": "IOC Match Rate (5m)",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "rate(kohnex_ioc_matches_total[5m])", "legendFormat": "matches/s" }
+      ]
+    },
+    {
+      "title": "Top IOC Sources",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "topk(10, sum by(source) (kohnex_iocs_total))", "legendFormat": "{{source}}" }
+      ]
+    }
+  ]
+}

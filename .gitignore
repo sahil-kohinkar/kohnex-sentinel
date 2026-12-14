@@ -1,0 +1,97 @@
+# ---------------------------------------------------------------------------
+# Rust
+# ---------------------------------------------------------------------------
+/target/
+**/target/
+**/*.rs.bk
+*.pdb
+*.profraw
+*.profdata
+/coverage/
+lcov.info
+
+# ---------------------------------------------------------------------------
+# Node / Next.js
+# ---------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+out/
+**/out/
+build/
+**/build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Environment and secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# ---------------------------------------------------------------------------
+# Local runtime artifacts
+# ---------------------------------------------------------------------------
+*.log
+logs/
+data/
+tmp/
+temp/
+*.pid
+*.sock
+
+# Load-test and penetration output
+penetration_results.json
+results_*.json
+k6-report.json
+*.har
+
+# Vendored / downloaded binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.msi
+*.zip
+*.tar.gz
+*.7z
+get-docker.sh
+
+# ---------------------------------------------------------------------------
+# Database dumps
+# ---------------------------------------------------------------------------
+*.dump
+*.sql.gz
+pgdata/
+
+# ---------------------------------------------------------------------------
+# Editors and OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Local AI-assistant scaffolding (not part of the project)
+# ---------------------------------------------------------------------------
+AGENTS.md
+CLAUDE.md
+.cursor/
+.aider*

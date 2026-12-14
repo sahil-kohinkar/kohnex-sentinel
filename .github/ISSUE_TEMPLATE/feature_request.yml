@@ -1,0 +1,61 @@
+name: Feature request
+description: Propose a capability or an architectural change
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For anything that changes the architecture, open this issue **before** writing code.
+        See [CONTRIBUTING.md](https://github.com/OWNER/REPO/blob/main/CONTRIBUTING.md).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What can you not do today, or what is harder than it should be?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What you want to happen. Be concrete about the interface or behaviour.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Which layer does this belong to?
+      options:
+        - Layer 1 — Identity
+        - Layer 2 — Collective / Graph
+        - Layer 3 — Temporal
+        - Layer 4 — Probability
+        - Layer 5 — Oracle / Decision
+        - VX-EP1 enhancement
+        - Storage
+        - API gateway
+        - Dashboard
+        - Infrastructure / deployment
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you weighed, and why you rejected them.
+    validations:
+      required: false
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who benefits, and what breaks if this is not done?
+    validations:
+      required: false

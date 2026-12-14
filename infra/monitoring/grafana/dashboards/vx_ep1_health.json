@@ -1,0 +1,70 @@
+{
+  "title": "Kohnex Sentinel – VX-EP1 Health",
+  "uid": "kohnex-vx-ep1-health",
+  "tags": ["kohnex", "ep1", "health"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "panels": [
+    {
+      "title": "Habituation Suppression Rate",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "rate(kohnex_habituation_suppressions_total[5m])", "legendFormat": "suppressions/s" }
+      ]
+    },
+    {
+      "title": "Threat Vector Prediction Confidence",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "kohnex_vector_confidence", "legendFormat": "confidence" }
+      ]
+    },
+    {
+      "title": "Associative Memory Match Rate",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "rate(kohnex_association_matches_total[5m])", "legendFormat": "matches/s" }
+      ]
+    },
+    {
+      "title": "System Health",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "up{job=\"kohnex-api\"}", "legendFormat": "API" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      }
+    },
+    {
+      "title": "DB Pool Usage",
+      "type": "gauge",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "kohnex_db_pool_usage", "legendFormat": "usage" }
+      ]
+    },
+    {
+      "title": "NATS Queue Depth",
+      "type": "gauge",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "kohnex_nats_queue_depth", "legendFormat": "depth" }
+      ]
+    }
+  ]
+}

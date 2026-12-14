@@ -1,0 +1,27 @@
+[package]
+name = "kohnex-associative-memory"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kohnex-common = { path = "../../crates/common" }
+kohnex-storage = { path = "../../crates/storage" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+rand.workspace = true
+utoipa = { workspace = true, features = ["chrono", "uuid"] }
+anyhow = "1"
+async-trait = "0.1"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["async_futures"] }
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[[bench]]
+name = "associative_memory_bench"
+harness = false

@@ -1,0 +1,46 @@
+{
+  "title": "Kohnex Sentinel – Entity Risk",
+  "uid": "kohnex-entity-risk",
+  "tags": ["kohnex", "entities", "risk"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "panels": [
+    {
+      "title": "Top Risk Entities",
+      "type": "bargauge",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "topk(10, kohnex_entity_risk_score)", "legendFormat": "{{entity_id}}" }
+      ]
+    },
+    {
+      "title": "Entity Count Over Time",
+      "type": "graph",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "kohnex_entities_total", "legendFormat": "entities" }
+      ]
+    },
+    {
+      "title": "Risk Score Distribution",
+      "type": "heatmap",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "kohnex_entity_risk_score", "legendFormat": "risk" }
+      ]
+    },
+    {
+      "title": "Geolocation Distribution (Top Countries)",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "topk(10, sum by(country) (kohnex_entities_by_country_total))", "legendFormat": "{{country}}" }
+      ]
+    }
+  ]
+}

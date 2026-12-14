@@ -1,0 +1,60 @@
+# Build output
+target/
+**/target/
+
+# Node
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+out/
+**/out/
+build/
+**/build/
+
+# Version control and editor state
+.git/
+.gitignore
+.gitattributes
+.github/
+.vscode/
+.idea/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local artifacts
+*.log
+logs/
+data/
+tmp/
+temp/
+penetration_results.json
+results_*.json
+k6-report.json
+*.exe
+*.dll
+*.so
+*.dylib
+get-docker.sh
+
+# Docs and community files not needed in the image
+*.md
+!README.md
+LICENSE
+NOTICE
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+SECURITY.md
+TRADEMARK.md
+website/
+tests/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,29 @@
+[package]
+name = "kohnex-identity"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kohnex-models = { path = "../models" }
+kohnex-storage = { path = "../storage" }
+kohnex-messaging = { path = "../messaging" }
+kohnex-common = { path = "../common" }
+kohnex-telemetry = { path = "../telemetry" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.10"
+blake3 = "1.5"
+rand = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
+utoipa = { workspace = true }
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "identity_bench"
+harness = false
