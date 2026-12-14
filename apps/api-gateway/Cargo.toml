@@ -32,7 +32,7 @@ dotenvy = "0.15"
 async-nats = "0.53"
 utoipa = { version = "4", features = ["axum_extras", "chrono", "uuid"] }
 utoipa-swagger-ui = { version = "7", features = ["axum"] }
-jsonwebtoken = "9"
+jsonwebtoken = "12"
 futures-util = "0.3"
 tokio-stream = "0.1"
 prometheus = { version = "0.14", features = ["process"] }
