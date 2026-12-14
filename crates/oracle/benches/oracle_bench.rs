@@ -15,6 +15,7 @@ fn bench_oracle_decision(c: &mut Criterion) {
         noise_score: None,
         threat_vector_confidence: None,
         association_strength: None,
+        ioc_score: None,
     };
     c.bench_function("oracle_decision_mixed_scores", |b| {
         b.iter(|| engine.decide(black_box(request.clone())))
