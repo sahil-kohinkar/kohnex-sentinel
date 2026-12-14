@@ -21,10 +21,6 @@ export default function CampaignsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    loadCampaigns();
-  }, []);
-
   const loadCampaigns = async () => {
     setError('');
     setLoading(true);
@@ -74,6 +70,10 @@ export default function CampaignsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadCampaigns();
+  }, []);
 
   return (
     <div>

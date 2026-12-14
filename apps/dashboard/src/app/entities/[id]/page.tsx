@@ -6,6 +6,7 @@ import {
   PieChart, Pie, Cell, AreaChart, Area, BarChart, Bar,
   XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from 'recharts';
+import { DataSet, Network } from 'vis-network/standalone';
 import {
   buildGraph,
   analyzeIdentity,
@@ -27,6 +28,23 @@ import JsonBlock from '@/components/JsonBlock';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
+
+type GraphEdge = {
+  id?: string;
+  source: string;
+  target: string;
+  weight?: number;
+};
+
+type GraphWithEdges = GraphBuildResponse & { edges?: GraphEdge[] };
+
+type IocMatch = {
+  id: string;
+  entity_id: string;
+  match_type: string;
+  match_value: string;
+  matched_at: string;
+};
 
 type Tab = 'overview' | 'identity' | 'graph' | 'temporal' | 'risk' | 'decision';
 
@@ -158,8 +176,10 @@ export default function EntityDetailPage() {
   useEffect(() => {
     if (activeTab !== 'graph' || !analysis.graph?.centrality_scores) return;
 
-    const nodes = new (require('vis-network/standalone') as any).DataSet(
-      analysis.graph.centrality_scores.map((n: any) => ({
+    const graph = analysis.graph as GraphWithEdges;
+
+    const nodes = new DataSet(
+      graph.centrality_scores.map((n) => ({
         id: n.node_id,
         label: n.label || n.node_id.slice(0, 8),
         value: n.pagerank * 10,
@@ -167,23 +187,22 @@ export default function EntityDetailPage() {
         color: n.pagerank > 0.1 ? '#ef4444' : n.pagerank > 0.05 ? '#f59e0b' : '#06b6d4',
       }))
     );
-    const edges = new (require('vis-network/standalone') as any).DataSet(
-      (analysis.graph as any).edges?.map((e: any) => ({
+    const edges = new DataSet(
+      (graph.edges ?? []).map((e) => ({
         id: e.id || `${e.source}-${e.target}`,
         from: e.source,
         to: e.target,
         value: e.weight || 1,
         color: '#3f3f46',
-      })) ?? []
+      }))
     );
 
     const container = graphRef.current;
     if (!container) return;
-    new (require('vis-network/standalone') as any).Network(container, { nodes, edges }, {
+    new Network(container, { nodes, edges }, {
       physics: { solver: 'forceAtlas2Based', forceAtlas2Based: { gravitationalConstant: -40 } },
-      edges: { smooth: { type: 'continuous' } },
+      edges: { smooth: { enabled: true, type: 'continuous', roundness: 0.5 } },
       nodes: { font: { color: '#e4e4e7', size: 10 }, borderWidth: 0 },
-      backgroundColor: '#09090b',
       height: '384px',
     });
   }, [activeTab, analysis.graph]);
@@ -195,7 +214,7 @@ export default function EntityDetailPage() {
   const decisionColor = (d: string) =>
     ({ allow: '#22c55e', monitor: '#06b6d4', challenge: '#f59e0b', rate_limit: '#8b5cf6', block: '#ef4444', escalate: '#ef4444' }[d] ?? '#71717a');
 
-  const [iocMatches, setIocMatches] = useState<any[]>([]);
+  const [iocMatches, setIocMatches] = useState<IocMatch[]>([]);
   const [iocLoading, setIocLoading] = useState(true);
   const [entityMeta, setEntityMeta] = useState<Record<string, unknown> | null>(null);
   const graphRef = useRef<HTMLDivElement>(null);
@@ -207,8 +226,8 @@ export default function EntityDetailPage() {
           headers: { ...(API_KEY ? { 'X-API-Key': API_KEY } : {}) },
         });
         if (res.ok) {
-          const all = await res.json();
-          setIocMatches(all.filter((m: any) => m.entity_id === entityId));
+          const all = (await res.json()) as IocMatch[];
+          setIocMatches(all.filter((m) => m.entity_id === entityId));
         }
       } catch { /* ignore */ } finally {
         setIocLoading(false);
@@ -223,8 +242,8 @@ export default function EntityDetailPage() {
           headers: { ...(API_KEY ? { 'X-API-Key': API_KEY } : {}) },
         });
         if (res.ok) {
-          const all: any[] = await res.json();
-          const found = all.find((e: any) => e.id === entityId);
+          const all = (await res.json()) as Array<{ id: string; metadata?: Record<string, unknown> }>;
+          const found = all.find((e) => e.id === entityId);
           if (found?.metadata) setEntityMeta(found.metadata as Record<string, unknown>);
         }
       } catch { /* ignore */ }
@@ -382,7 +401,7 @@ export default function EntityDetailPage() {
           {!iocLoading && iocMatches.length > 0 && (
             <ResultCard title="Threat Intel IOC Matches">
               <div className="space-y-2">
-                {iocMatches.map((m: any) => (
+                {iocMatches.map((m) => (
                   <div key={m.id} className="flex items-center justify-between rounded bg-red-950/30 px-3 py-2 text-sm">
                     <div className="flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full bg-red-500" />

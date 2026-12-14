@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 
 export default function LoginPage() {
@@ -24,7 +25,7 @@ export default function LoginPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <p className="text-zinc-400">Already logged in as <span className="text-zinc-200">{user.email}</span></p>
-        <a href="/" className="text-sm text-cyan-400 hover:text-cyan-300">Go to Dashboard</a>
+        <Link href="/" className="text-sm text-cyan-400 hover:text-cyan-300">Go to Dashboard</Link>
       </div>
     );
   }

@@ -34,10 +34,6 @@ export default function EvidencePage() {
   const [minScore, setMinScore] = useState(0);
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
 
-  useEffect(() => {
-    loadEvidence();
-  }, []);
-
   const loadEvidence = async () => {
     setError('');
     setLoading(true);
@@ -116,6 +112,10 @@ export default function EvidencePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadEvidence();
+  }, []);
 
   const toggleExpand = (id: string) => {
     setRecords((prev) =>
