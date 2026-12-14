@@ -1973,12 +1973,29 @@ async fn test_llm_rule_repository_crud() {
     assert_eq!(toggled.enabled, !rule.enabled);
     eprintln!("  PASS: LlmRuleRepository::toggle");
 
+    // The toggle disabled the rule, so it must not appear among active rules.
     let active = repo
         .find_active_by_type("injection")
         .await
         .expect("Failed to find active");
-    assert!(active.iter().any(|r| r.id == rule.id));
-    eprintln!("  PASS: LlmRuleRepository::find_active_by_type");
+    assert!(
+        !active.iter().any(|r| r.id == rule.id),
+        "disabled rule must not be returned by find_active_by_type"
+    );
+    eprintln!("  PASS: LlmRuleRepository::find_active_by_type excludes disabled");
+
+    // Re-enable it and confirm it is active again.
+    let reenabled = repo.toggle(rule.id).await.expect("Failed to re-enable rule");
+    assert!(reenabled.enabled);
+    let active = repo
+        .find_active_by_type("injection")
+        .await
+        .expect("Failed to find active");
+    assert!(
+        active.iter().any(|r| r.id == rule.id),
+        "enabled rule must be returned by find_active_by_type"
+    );
+    eprintln!("  PASS: LlmRuleRepository::find_active_by_type includes enabled");
 
     repo.delete(rule.id).await.expect("Failed to delete rule");
     let after = repo.list_all().await.expect("Failed to list after delete");
