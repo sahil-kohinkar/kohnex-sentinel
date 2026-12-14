@@ -328,6 +328,21 @@ KOHNEX_TEST_DATABASE_URL=postgres://kohnex:kohnex@localhost:5432/kohnex \
 cargo test --workspace --test integration
 ```
 
+**Dependency advisories.** `cargo audit` reports 10 vulnerabilities and 2 warnings against the
+current lockfile. None are in code paths that process untrusted input:
+
+- **7 × `zip`** — a *build* dependency of `utoipa-swagger-ui`, used to unpack the Swagger UI
+  bundle at compile time from a pinned, checksummed archive. Not linked into the binary.
+  Clearing these requires `utoipa` 4 → 6 and `utoipa-swagger-ui` 7 → 10, a breaking migration
+  across 105 `ToSchema` derives and 60 `#[utoipa::path]` attributes.
+- **1 × `curve25519-dalek`** — reached through `async-nats → nkeys → ed25519-dalek`. Pinned
+  upstream; `async-nats` 0.53 is the current release and still resolves `nkeys` 0.4.5.
+- **1 × `libsqlite3-sys`, 1 × `rsa`** — present in `Cargo.lock` but **not in the build graph**.
+  `cargo audit` audits the lockfile, not the resolved dependency tree, so these are phantom
+  entries from optional features that are never enabled.
+
+`cargo audit` runs in CI as an advisory step so the count stays visible.
+
 ## Contributing
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first — it covers
