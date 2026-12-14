@@ -102,7 +102,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full breakdown.
 **Requirements:** Docker with Compose v2.
 
 ```bash
-git clone https://github.com/kohnex/kohnex-sentinel.git
+git clone https://github.com/sahil-kohinkar/kohnex-sentinel.git
 cd kohnex-sentinel
 
 cp .env.example .env
