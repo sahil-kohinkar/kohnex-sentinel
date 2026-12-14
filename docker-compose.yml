@@ -59,8 +59,8 @@ services:
       ENVIRONMENT: production
       MIGRATIONS_PATH: /app/infra/postgres/migrations
       RATE_LIMIT_PER_MINUTE: 1000
-      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
-      API_KEY: ${API_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set — generate one with: openssl rand -hex 32}
+      API_KEY: ${API_KEY:?API_KEY must be set — generate one with: openssl rand -hex 32}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
       interval: 15s
@@ -80,10 +80,12 @@ services:
     build:
       context: .
       dockerfile: infra/docker/dashboard.Dockerfile
+      args:
+        # Baked into the client bundle at build time.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
     ports:
       - "3000:3000"
     environment:
-      NEXT_PUBLIC_API_URL: http://kohnex-core:8080
       NODE_ENV: production
     depends_on:
       - kohnex-core

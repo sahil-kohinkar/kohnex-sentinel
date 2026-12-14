@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         For anything that changes the architecture, open this issue **before** writing code.
-        See [CONTRIBUTING.md](https://github.com/OWNER/REPO/blob/main/CONTRIBUTING.md).
+        See `CONTRIBUTING.md` in this repository.
 
   - type: textarea
     id: problem

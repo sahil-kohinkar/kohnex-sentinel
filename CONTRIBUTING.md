@@ -15,7 +15,7 @@ merged.
 **Requirements:** Rust 1.75+, Node 20+, Docker with Compose v2.
 
 ```bash
-git clone https://github.com/<your-org>/kohnex-sentinel.git
+git clone https://github.com/kohnex/kohnex-sentinel.git
 cd kohnex-sentinel
 
 cp .env.example .env
