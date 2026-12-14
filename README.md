@@ -1,3 +1,5 @@
+![Kohnex Sentinel](docs/banner.png)
+
 # Kohnex Sentinel VX
 
 **A five-layer cyber-intelligence engine that reasons about attackers instead of matching rules.**
